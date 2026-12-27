@@ -35,7 +35,7 @@ header p{font-size:19px;margin-top:8px;max-width:34em}
 #panel textarea{line-height:1.5;resize:vertical;display:block}
 #crate li{white-space:pre-line;background:var(--cuke);color:#0c2411;font-weight:600;border-radius:26px;padding:11px 20px;max-width:100%;overflow-wrap:anywhere}
 </style>
-<header><h1>Monthly Pickle</h1><p>We get into one pickle a month. Then we get out of it.</p></header>
+<header><h1>Monthly Pickle</h1><p>We get into one pickle a month. Then we get out of it.</p><p id="who" class="row"></p></header>
 <main id="shelf" aria-label="Shelf of jars, one for each month"></main>
 <section id="crate"><h2>In a Pickle</h2><p>Ideas nobody picked yet. They can come back any month.</p><ul id="left"></ul></section>
 </div>
@@ -51,7 +51,7 @@ header p{font-size:19px;margin-top:8px;max-width:34em}
 #steps b{display:block;font:400 21px/1.1 "Bagel Fat One",sans-serif}
 #steps [aria-selected=true]{background:var(--paper)}
 #panel{background:var(--paper);border:3px solid var(--line);border-radius:0 0 18px 18px;padding:22px 18px 26px}
-#panel h2{font-size:30px;margin-bottom:6px}#panel h3{font-size:22px;margin:26px 0 10px}
+#steps[hidden]+#panel{border-radius:18px}#top[hidden]~#panel{margin-top:16px}#panel h2{font-size:30px;margin-bottom:6px}#panel h3{font-size:22px;margin:26px 0 10px}
 #panel label{display:block;font-weight:800;margin:14px 0 5px}
 #panel input[type=text],#panel select,#panel textarea{width:100%;min-height:50px;border:3px solid var(--line);border-radius:12px;background:var(--wall);padding:8px 12px;font-size:17px}
 #panel select option{background:#fffef4;color:#14301a}
@@ -62,7 +62,7 @@ header p{font-size:19px;margin-top:8px;max-width:34em}
 .who[aria-pressed=true]{background:var(--ink);color:var(--wall)}
 .cukes{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .cuke{width:100%;text-align:left;background:var(--cuke);color:#0c2411;border:4px solid transparent;border-radius:30px;padding:12px 20px;overflow-wrap:anywhere;display:block}
-.cuke strong{white-space:pre-line;font-weight:600;display:block;font-size:18px;line-height:1.3}.cuke small{font-size:14px}
+.cuke strong{white-space:pre-line;font-weight:600;display:block;font-size:18px;line-height:1.3}.cuke small{font-size:14px}.more{display:block;white-space:pre-line;overflow-wrap:anywhere}.cuke .more{font-size:16px;line-height:1.4;margin:4px 0 6px}
 button.cuke{cursor:pointer}button.cuke:disabled{opacity:.45;cursor:default}
 .cuke[aria-pressed=true]{border-color:var(--red);background:#ffe46b}
 .note{font-weight:600;margin-top:12px;min-height:26px}
@@ -83,11 +83,12 @@ a.plain{display:inline-flex;align-items:center;text-decoration:none;color:inheri
 .pick{display:inline-flex!important;align-items:center;margin-top:14px!important}#pic{position:absolute;opacity:0;width:1px;height:1px}#pic:focus-visible+*{outline:4px solid var(--red)}
 .plans{display:grid;gap:16px;margin-top:16px}@media(min-width:820px){.plans{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
 .plans article{border:3px solid var(--line);border-radius:16px;padding:16px}.qa{margin:14px 0;white-space:pre-line;overflow-wrap:anywhere}.qa b{display:block;font-size:15px}
+.poll{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:16px}.poll div{display:flex;justify-content:space-between;gap:14px;font-size:18px;line-height:1.3}.poll strong{font-weight:600;white-space:pre-line;overflow-wrap:anywhere;min-width:0}.poll b{font-size:22px}.poll .bar{display:block;height:16px;margin:6px 0 4px}.poll .best i{background:var(--red)}.poll small{font-size:14px}
 .say{list-style:none;margin:0;padding:0;display:grid;gap:10px}.say li{border:3px solid var(--line);border-radius:16px;padding:10px 14px;overflow-wrap:anywhere}.say b{display:block;font-size:14px}.say small{font-size:14px}
 .stuck{background:light-dark(#ffd9cf,#5e2a1f)}.liked{background:light-dark(#fff0a8,#4c4413)}.wish{background:light-dark(#d9efff,#1c3f52)}
 #panel ul.dots{padding-left:20px;margin:8px 0}#panel ul.dots li{margin:7px 0}
 </style>
-<button class="back" id="back">Back to the shelf</button>
+<div class="row"><button class="back" id="back">Back to the shelf</button><button class="back" data-login id="log2" hidden>Log in</button></div>
 <div id="top"><div id="bigjar"></div><div><h1 id="name"></h1><p id="when"></p></div></div>
 <div id="steps" role="tablist"></div>
 <section id="panel"></section>
@@ -97,7 +98,8 @@ a.plain{display:inline-flex;align-items:center;text-decoration:none;color:inheri
 <script>{
 const $=i=>document.getElementById(i), esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const YEAR=2027, KEY='monthly-pickle-v1', MON='January February March April May June July August September October November December'.split(' ');
-const SHARED_URL='https://script.google.com/macros/s/AKfycbyEKSDSsTCk2RfC06ZUP3SYMbeQ7lg37ELF9iSrSPqQ3O6M6r1oKgp7lXeuVAGRL747nA/exec';     // web address of the family notebook. Empty: this device only
+const SHARED_URL='https://script.google.com/macros/s/AKfycbwpT2MpZhMeOsEOwpJhIXEZ5BUf5enWZPQ7rJTTN6nUbUdUyptFOUlRLWIOcgzkiHfI/exec';     // web address of the family notebook. Empty: this device only
+const KEEPER='monthlypickle@gmail.com';         // email of the jar keeper, shown to visitors on the locked jars
 const STEPS=[['Pick','the idea'],['Mix','the plan'],['Jar','make and try'],['Taste','fix and choose']];
 let S={people:[],cukes:[],votes:{},won:{},works:{},notes:[],kind:{},plans:{},opened:{}}; try{S={...S,...JSON.parse(localStorage[KEY]||'{}')}}catch{}
 const save=()=>{try{localStorage[KEY]=JSON.stringify(S)}catch{}};
@@ -114,7 +116,7 @@ const current=()=>{for(let n=1;n<=12;n++)if(weekOf(n)<4)return n;return 12};
 // ---------- the family notebook: what one phone writes, every phone sees ----------
 const ON=!!SHARED_URL, MINE='monthly-pickle-me', BOX='monthly-pickle-box';
 const read=(k,or)=>{try{return JSON.parse(localStorage[k])??or}catch{return or}}, write=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};
-let token=ON?read(MINE,''):'', box=ON?read(BOX,[]):[], busy=false, offline=false, joining={};
+let token=ON?read(MINE,''):'', box=ON?read(BOX,[]):[], busy=false, offline=false, joining={}, asking=false;
 const inside=()=>!ON||!!token;
 if(ON)me=token.split?.('.')[0]||'';
 const nm=p=>S.names?.[p]||p;
@@ -127,7 +129,8 @@ function leave(){token='';me='';box=[];write(MINE,'');write(BOX,[]);S={...S,peop
 // send in order; keep what could not be sent and try again
 function send(q){if(!ON)return;box.push(q);write(BOX,box);flush()}
 async function flush(){
-  if(!ON||busy||!token)return;busy=true;let last=null;
+  if(ON&&!busy&&!token){busy=true;try{const x=await call({op:'look'});busy=false;if(x.ok&&!token)take(x.state)}catch{busy=false}return}
+  if(!ON||busy)return;busy=true;let last=null;
   try{while(box.length){const x=await call(box[0]);if(!x.ok&&x.kept)throw 0;box.shift();write(BOX,box);if(x.ok)last=x.state;else{note=x.error;last=last||S}}offline=false;
     if(!last){const x=await call({op:'get'});if(x.ok)last=x.state}
   }catch{offline=true}
@@ -135,19 +138,21 @@ async function flush(){
 function take(st){
   const was=JSON.stringify(S), own=S.plans;
   for(const n in own)if(own[n][me]&&!st.opened[n]){const mine=own[n][me],theirs=st.plans[n]?.[me];(st.plans[n]??={})[me]=!theirs||planner&&+n===jar?mine:{...theirs,photo:mine.photo}}
-  S=st;save();if(JSON.stringify(S)!==was)refresh()}
+  S=st;save();if(/^Only \d/.test(note))note='';if(JSON.stringify(S)!==was)refresh()}
 function refresh(){
   if(jar===null)return home();
-  const f=document.activeElement;if(planner||draft.text||f&&/^(TEXTAREA|INPUT|SELECT)$/.test(f.tagName))return;
-  if(step===2&&$('talk')&&(workOf(jar,maker)===shown)){$('talk').innerHTML=talk(jar);for(const b of $('makers').children)b.lastElementChild.textContent=workOf(jar,b.dataset.maker)?countOf(jar,b.dataset.maker):'Not in yet';return}
+  const f=document.activeElement;if(planner||draft.text||draft.title||f&&/^(TEXTAREA|INPUT|SELECT)$/.test(f.tagName))return;
+  if(step===2&&$('talk')&&(workOf(jar,maker)===shown)){$('talk').innerHTML=talk(jar);$('makers').innerHTML=makerButtons(jar,makersOf(jar));return}
   const y=scrollY;room();scrollTo(0,y)}
 function tellOffline(){$('net').hidden=!(offline&&box.length);}
 const photos={};
 async function showPhotos(){for(const im of document.querySelectorAll('img[data-photo]')){const p=im.dataset.photo,k=jar+'|'+p;
   if(!photos[k])try{photos[k]=(await call({op:'getphoto',jar,who:p})).photo}catch{}
   if(photos[k]){im.src=photos[k];im.hidden=false}}}
-const door=()=>`<h2>Come in</h2><p>This jar belongs to the family.</p><form id="door"><label for="jw">The family word</label><input type="text" id="jw" autocapitalize="off" autocomplete="off" value="${esc(joining.word)}"><label for="jn">Your nickname, not your real name</label><input type="text" id="jn" maxlength="14" autocomplete="off" value="${esc(joining.nick)}"><label for="jp">Four numbers only you know</label><input type="text" id="jp" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(joining.pin)}"><label for="jr">I want to…</label><select id="jr"><option value="make">make things and vote</option><option value="taste"${joining.role==='taste'?' selected':''}>only vote and comment</option></select><button class="go">Come in</button><p class="note" role="status">${esc(note)}</p></form><p>Been here before? Use the same nickname and numbers.</p>`;
-const youAre=()=>`<p>You are <b>${esc(nm(me))}</b>. <button class="plain" data-leave>Not me</button></p>`;
+const door=()=>`<h2>Log in</h2><p>For the family. You only do this once on each phone.</p><form id="door"><label for="jw">The family word</label><input type="text" id="jw" autocapitalize="off" autocomplete="off" value="${esc(joining.word)}"><label for="jn">Your nickname, not your real name</label><input type="text" id="jn" maxlength="14" autocomplete="off" value="${esc(joining.nick)}"><label for="jp">Four numbers only you know</label><input type="text" id="jp" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(joining.pin)}"><div class="row" style="margin-top:18px"><button class="go" style="margin:0">Log in</button></div><p class="note" role="status">${esc(note)}</p></form><p>Been here before? Use the same nickname and numbers.</p>`;
+const ask=t=>`<button class="plain" data-login>${t}</button>`;
+const locked=()=>`<h2>This jar is for the family</h2><p>You can look inside jar No. 0 and jar No. 1. For the other jars, please write to the jar keeper${KEEPER?`: <a href="mailto:${KEEPER}">${KEEPER}</a>`:'.'}</p><div class="row" style="margin-top:18px"><button class="go" style="margin:0" data-login>Log in</button></div>`;
+const youAre=()=>!me?'':`<p>You are <b>${esc(nm(me))}</b>. <button class="plain" data-leave>Log out</button></p>`;
 
 const inJar=n=>S.cukes.filter(c=>c.jar===n);
 
@@ -167,13 +172,14 @@ function drawJar(kind,count,l1,l2){
 const kind=n=>n===0||weekOf(n)>=4&&S.won[n]?'done':'open';
 const title=t=>{t=t.split('\n')[0];return t.length>60?t.slice(0,58).trim()+'…':t};
 const short=t=>t.length>11?t.slice(0,9).trim()+'…':t;
-const jarSvg=n=>n===0?drawJar('done',0,'No. 0','Warm-up'):drawJar(kind(n),inJar(n).length,'No. '+n,S.won[n]?short(S.won[n]):MON[n-1].slice(0,3)+' '+YEAR);
+const jarSvg=n=>n===0?drawJar('done',0,'No. 0','Warm-up'):drawJar(kind(n),inJar(n).length,'No. '+n,S.won[n]?short(title(S.won[n])):MON[n-1].slice(0,3)+' '+YEAR);
 
 function home(){
+  $('who').innerHTML=!ON?'':token?`<span>You are <b>${esc(nm(me))}</b>.</span><button class="plain" data-out>Log out</button>`:'<button class="plain" data-login>Log in</button>';
   const now=current();
   $('shelf').innerHTML=Array.from({length:13},(_,n)=>`<button data-jar="${n}" class="${n===now?'now':n>now?'later':''}" aria-label="Jar ${n}, ${n?MON[n-1]+' '+YEAR:'the warm-up jar, finished'}">${n===now?`<span class="tag">${weekOf(n)<0?'Try it now':STEPS[weekOf(n)][0]+' week'}</span>`:''}${jarSvg(n)}</button>`).join('');
   const left=[...S.cukes.filter(c=>S.won[c.jar]&&S.won[c.jar]!==c.text).map(c=>c.text),'My sister keeps forgetting where her phone is.','Thinking of what to play.'];
-  $('left').innerHTML=left.map(t=>`<li>${esc(t)}</li>`).join('');
+  $('left').innerHTML=left.map(t=>`<li>${esc(title(t))}</li>`).join('');
 }
 
 // ---------- inside a jar ----------
@@ -190,11 +196,13 @@ const soon=[,
 function room(){
   const n=jar;
   live?.remove?.();live=null;
+  $('log2').hidden=inside()||asking;$('top').hidden=asking;$('steps').hidden=asking||n>1&&!inside();
+  if(asking){$('panel').innerHTML=door();return}
   $('bigjar').innerHTML=jarSvg(n);
   $('name').textContent=n===0?'The warm-up jar':S.won[n]&&title(S.won[n])||MON[n-1]+' '+YEAR;
   $('when').textContent=n===0?'Jar No. 0. Our very first pickles, December 2026.':`Jar No. ${n}. ${STEPS[step][0]} week: ${day(plus(startOf(n),step*7))} to ${day(plus(startOf(n),step*7+6))}`;
   $('steps').innerHTML=STEPS.map((s,i)=>`<button role="tab" data-step="${i}" aria-selected="${i===step}"><b>${s[0]}</b>${s[1]}</button>`).join('');
-  $('panel').innerHTML=n&&!inside()?door():step===2?jarStep(n):step===1&&n?mixStep(n):n===0?zero[step]:step?`<h2>${soon[step][0]}</h2><p>${soon[step][1]}</p><p class="note">This part isn’t built yet.</p>`:pick(n);
+  $('panel').innerHTML=n>1&&!inside()?locked():step===2?jarStep(n):step===1&&n?mixStep(n):n===0?zero[step]:step?`<h2>${soon[step][0]}</h2><p>${soon[step][1]}</p><p class="note">This part isn’t built yet.</p>`:pick(n);
   shown=step===2?workOf(n,maker):'';if(step===1)showPhotos();
   if($('live'))showLive($('live'),workOf(n,maker));
 }
@@ -237,11 +245,12 @@ const KIND={
 const MONTHS={};   // special questions for one month, by jar number: {3:[{k:'x',q:'…'}]}
 const asks=n=>[...FIRST,...(MONTHS[n]||KIND[S.kind[n]][1]),...LAST];
 const planOf=(n,p)=>((S.plans[n]??={})[p]??={a:{},ways:['','',''],pick:-1});
-const planners=n=>here(n).filter(p=>S.roles?.[p]!=='taste');
+const planners=n=>!ON?here(n):S.people.filter(p=>S.plans[n]?.[p]?.done||S.works[n]?.[p]);   // whoever planned or made something
 const donePlans=n=>S.people.filter(p=>S.plans[n]?.[p]?.done);
 function mixStep(n){
   if(!S.won[n])return '<h2>First, the family picks one</h2><p>The plan starts after the Friday vote.</p><button class="go" data-step0>Go to Pick</button>';
-  const top=`<h2>${esc(title(S.won[n]))}</h2>`;
+  const top=`<h2>${esc(title(S.won[n]))}</h2>${rest(S.won[n])?`<p class="more" style="margin-bottom:12px">${esc(rest(S.won[n]))}</p>`:''}`;
+  if(!S.kind[n]&&!inside())return top+'<p>Next, the family chooses what kind of thing it is.</p>';
   if(!S.kind[n])return top+`<p>What kind of thing is it? The questions change with your answer.</p><div class="row" style="margin-top:16px">${Object.entries(KIND).map(([k,v])=>`<button class="who" data-kind="${k}">${v[0]}</button>`).join('')}</div>`;
   const done=donePlans(n);
   if(S.opened[n])return top+`<p>Same idea, ${done.length} ${done.length===1?'plan':'different plans'}.</p><div class="plans">${done.map(p=>planCard(n,p)).join('')}</div><p class="note" role="status">${esc(note)}</p><textarea id="brief" rows="8" readonly hidden></textarea>`;
@@ -253,12 +262,12 @@ function mixStep(n){
       :`<textarea id="ans" data-ans="${q.k}" rows="5" maxlength="800" aria-label="Your answer" style="margin-top:14px">${esc(P.a[q.k])}</textarea>`)+
      `<p class="note" role="status">${esc(note)}</p><div class="row"><button class="plain" data-prev>Back</button><button class="go" style="margin:0" data-next>${at===list.length-1?'My plan is done':'Next'}</button></div>`;
   }
-  return top+`<p>Everyone plans alone. Nobody looks until the plans are opened.</p>${ON?`${S.roles?.[me]==='taste'?'':`<button class="go" data-plan="${esc(me)}">${S.plans[n]?.[me]?.done?'Change my plan':'Plan mine'}</button>`}<ul class="dots">${planners(n).map(p=>`<li>${esc(nm(p))}: ${S.plans[n]?.[p]?.done?'in':'not yet'}</li>`).join('')}</ul>`:`<h3>Who is planning?</h3>${S.people.length?`<div class="row">${S.people.map(p=>`<button class="who" data-plan="${esc(p)}">${esc(p)}${S.plans[n]?.[p]?.done?' ✓':''}</button>`).join('')}</div>`:people()}`}
-   <h3>${done.length} ${done.length===1?'plan is':'plans are'} in</h3><button class="go" style="margin-top:0" data-openplans>Open the plans</button><p class="note" role="status">${esc(note)}</p><p>These are the questions for: ${KIND[S.kind[n]][0].toLowerCase()}. <button class="plain" data-rekind>Change the kind</button></p>`;
+  return top+`<p>Everyone plans alone. Nobody looks until the plans are opened.</p>${ON?`${!inside()?'':`<button class="go" data-plan="${esc(me)}">${S.plans[n]?.[me]?.done?'Change my plan':'Plan mine'}</button>`}<ul class="dots">${donePlans(n).map(p=>`<li>${esc(nm(p))}’s plan is in</li>`).join('')}</ul>`:`<h3>Who is planning?</h3>${S.people.length?`<div class="row">${S.people.map(p=>`<button class="who" data-plan="${esc(p)}">${esc(p)}${S.plans[n]?.[p]?.done?' ✓':''}</button>`).join('')}</div>`:people()}`}
+   <h3>${done.length} ${done.length===1?'plan is':'plans are'} in</h3>${inside()?'<button class="go" style="margin-top:0" data-openplans>Open the plans</button>':''}<p class="note" role="status">${esc(note)}</p><p>These are the questions for: ${KIND[S.kind[n]][0].toLowerCase()}. ${inside()?'<button class="plain" data-rekind>Change the kind</button>':''}</p>`;
 }
 const chosenWay=P=>P.ways[P.pick]||'';
 function planCard(n,p){const P=planOf(n,p);
-  return `<article><h3 style="margin-top:0">${esc(nm(p))}</h3>${P.photo?`<img src="${P.photo}" alt="${esc(nm(p))}’s drawing">`:P.hasPhoto?`<img data-photo="${esc(p)}" alt="${esc(nm(p))}’s drawing" hidden>`:''}${asks(n).filter(q=>q.type!=='photo').map(q=>`<p class="qa"><b>${q.q}</b>${esc(q.type==='ways'?chosenWay(P):P.a[q.k])}</p>`).join('')}<button class="plain" data-brief="${esc(p)}">Copy for building</button></article>`}
+  return `<article><h3 style="margin-top:0">${esc(nm(p))}</h3>${P.photo?`<img src="${P.photo}" alt="${esc(nm(p))}’s drawing">`:P.hasPhoto?`<img data-photo="${esc(p)}" alt="${esc(nm(p))}’s drawing" hidden>`:''}${asks(n).filter(q=>q.type!=='photo').map(q=>`<p class="qa"><b>${q.q}</b>${esc(q.type==='ways'?chosenWay(P):P.a[q.k])}</p>`).join('')}${inside()?`<button class="plain" data-brief="${esc(p)}">Copy for building</button>`:''}</article>`}
 function brief(n,p){const P=planOf(n,p);
   return `I am the parent. My child planned this on paper and I am typing it for them.\n\nThe family picked: ${S.won[n]}\nKind: ${KIND[S.kind[n]][0]}\nMaker: ${nm(p)}\n\n`+asks(n).filter(q=>q.type!=='photo').map(q=>q.type==='ways'?`${q.q}\n${P.ways.map((w,i)=>`${i===P.pick?'* CHOSEN: ':'- '}${w}`).join('\n')}`:`${q.q}\n${P.a[q.k]}`).join('\n\n')+
   `\n\nI am adding a photo of the hand-drawn screens. Make it as a one-page website. Build only what is written and drawn, and keep the screen layout. If something is missing or unclear, don’t fill it in and don’t suggest an answer. Ask me one question at a time and wait. When it’s done, list everything you decided for us, so we can change it.`}
@@ -285,57 +294,69 @@ const workOf=(n,p)=>n===0?zeroWork[p][1]:S.works[n]?.[p]||'';
 const notesOf=(n,p)=>[...(n===0?zeroNotes.filter(x=>x.for===p):[]),...S.notes.filter(x=>x.jar===n&&x.for===p)];
 
 const countOf=(n,p)=>{const k=notesOf(n,p).length;return k+(k===1?' comment':' comments')};
+const makerButtons=(n,all)=>all.map(p=>`<button data-maker="${esc(p)}" aria-pressed="${p===maker}">${esc(nm(p))}${n===0?`<small>${esc(zeroWork[p][0])}</small>`:''}<small>${workOf(n,p)?countOf(n,p):'Not in yet'}</small></button>`).join('');
 function jarStep(n){
-  const all=makersOf(n);if(!all.includes(maker))maker=all[0]||'';
-  if(!maker)return `<h2>Everyone’s work goes here</h2><p>Add the nicknames of the makers. Each one gets a button.</p><div style="margin-top:14px">${people()}</div>`;
+  const all=makersOf(n);if(ON&&n&&inside()&&maker===me&&!all.includes(me))all.push(me);if(!all.includes(maker))maker=all[0]||'';
+  const too=ON&&n&&inside()&&!all.includes(me)?`<p style="margin-top:14px"><button class="plain" data-maker="${esc(me)}">I made one too</button></p>`:'';
+  if(!maker)return `<h2>Everyone’s work goes here</h2><p>${ON?'Everyone who planned gets a button here.':'Add the nicknames of the makers. Each maker gets a button.'}</p>${ON?too:`<div style="margin-top:14px">${people()}</div>`}`;
   const url=workOf(n,maker);
   return `<h2>${n===0?'Three makers, three pickles':all.length===1?'One pickle, one problem':all.length+' pickles, one problem'}</h2><p>Tap a name to open what they made.</p>
-   <div id="makers">${all.map(p=>`<button data-maker="${esc(p)}" aria-pressed="${p===maker}">${esc(nm(p))}${n===0?`<small>${esc(zeroWork[p][0])}</small>`:''}<small>${workOf(n,p)?countOf(n,p):'Not in yet'}</small></button>`).join('')}</div>`+
-   (url?`${isArt(url)?`<div id="live" title="Made by ${esc(nm(maker))}"><a href="${esc(url)}" target="_blank" rel="noopener">Open ${esc(nm(maker))}’s work</a></div><div class="row" style="margin-top:12px;justify-content:center"><a class="plain" href="${esc(url)}" target="_blank" rel="noopener">Open it on its own page</a>${n?'<button class="plain" data-change>Change the address</button>':''}</div>`:isFile(url)||!onClaude?`<div class="stage${big?' big':''}" id="stage"><iframe title="Made by ${esc(nm(maker))}" src="${esc(url)}" allow="geolocation; camera; microphone; screen-wake-lock; fullscreen"></iframe></div><div class="row" style="margin-top:12px;justify-content:center"><button class="plain" data-big>Make it big</button>${n?'<button class="plain" data-change>Change the address</button>':''}</div>`
+   <div id="makers">${makerButtons(n,all)}</div>${too}`+
+   (url?`${isArt(url)?`<div id="live" title="Made by ${esc(nm(maker))}"><a href="${esc(url)}" target="_blank" rel="noopener">Open ${esc(nm(maker))}’s work</a></div><div class="row" style="margin-top:12px;justify-content:center"><a class="plain" href="${esc(url)}" target="_blank" rel="noopener">Open it on its own page</a>${n&&inside()?'<button class="plain" data-change>Change the address</button>':''}</div>`:isFile(url)||!onClaude?`<div class="stage${big?' big':''}" id="stage"><iframe title="Made by ${esc(nm(maker))}" src="${esc(url)}" allow="geolocation; camera; microphone; screen-wake-lock; fullscreen"></iframe></div><div class="row" style="margin-top:12px;justify-content:center"><button class="plain" data-big>Make it big</button>${n&&inside()?'<button class="plain" data-change>Change the address</button>':''}</div>`
       :`<p class="note">Other websites can’t open inside this practice page. On the real site it opens right here.</p><div class="row" style="margin-top:8px"><a href="${esc(url)}" target="_blank" rel="noopener">Open ${esc(nm(maker))}’s work</a><button class="plain" data-change>Change the address</button></div>`}${n===0?`<p class="note">${maker===ZERO?'Say yes to your location first.':maker===ZERO2?'Say yes to the camera. The photo stays on this phone.':'Say yes to the microphone. The sound stays on this phone.'}</p>`:''}<div id="talk">${talk(n)}</div>`
-   :address(n));
+   :inside()?address(n):'<p>Nothing in this jar yet.</p>');
 }
 const address=n=>`<form id="work"><h3>Put ${esc(nm(maker))}’s work in the jar</h3><label for="url">Its web address</label><input type="text" id="url" inputmode="url" autocapitalize="off" placeholder="https://" value="${esc(workOf(n,maker))}"><button class="go">Put it in</button><p class="note" role="status">${esc(note)}</p></form>`;
 function talk(n){
   const list=notesOf(n,maker), who=ON?(token?[me]:[]):S.people.filter(p=>p!==maker), own=ON&&maker===me;
   return `<h3>Comments for ${esc(nm(maker))}</h3>${list.length?`<ul class="say">${list.map(x=>`<li class="${x.kind}"><b>${x.kind==='reply'?'Reply':KINDS.find(k=>k[0]===x.kind)[1]}</b>${esc(x.text)} <small>${esc(nm(x.by))}</small></li>`).join('')}</ul>`:'<p>No comments yet.</p>'}`+
-   (who.length?`<form id="talkform">${ON?'<div hidden>':''}<label for="cby">Who is writing?</label><select id="cby">${who.map(p=>`<option value="${esc(p)}"${p===me?' selected':''}>${esc(nm(p))}</option>`).join('')}</select>${ON?'</div>':''}<label for="ckind">Start with</label><select id="ckind">${(own?[['reply','My reply:']]:KINDS).map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('')}</select><label for="ctext">Finish the sentence</label><input type="text" id="ctext" maxlength="200"><button class="go">Add my comment</button><p class="note" role="status">${esc(note)}</p></form>`:`<p class="note">${ON?'Come in through jar No. '+current()+' to write a comment.':'Add nicknames in jar No. 1 to write a comment.'}</p>`);
+   (who.length?`<form id="talkform">${ON?'<div hidden>':''}<label for="cby">Who is writing?</label><select id="cby">${who.map(p=>`<option value="${esc(p)}"${p===me?' selected':''}>${esc(nm(p))}</option>`).join('')}</select>${ON?'</div>':''}<label for="ckind">Start with</label><select id="ckind">${(own?[['reply','My reply:']]:KINDS).map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('')}</select><label for="ctext">Finish the sentence</label><input type="text" id="ctext" maxlength="200"><button class="go">Add my comment</button><p class="note" role="status">${esc(note)}</p></form>`:`<p class="note">${ON?ask('Log in to write a comment'):'Add nicknames in jar No. 1 to write a comment.'}</p>`);
 }
 const people=()=>ON?youAre():`<div class="row">${S.people.map(p=>`<button class="who" data-me="${esc(p)}" aria-pressed="${p===me}">${esc(p)}</button>`).join('')}<button class="who" data-new>Add a nickname</button></div><div id="newbox" hidden><label for="nick">Your nickname, not your real name</label><input type="text" id="nick" maxlength="14"><button class="go" data-addnick>That’s me</button></div>`;
-const line=c=>`<strong>${esc(c.text)}</strong><small>By ${esc(nm(c.by))}</small>`;
+const head=t=>t.split('\n')[0], rest=t=>t.split('\n').slice(1).join('\n').trim();
+const line=c=>`<strong>${esc(head(c.text))}</strong>${rest(c.text)?`<span class="more">${esc(rest(c.text))}</span>`:''}<small>By ${esc(nm(c.by))}</small>`;
 
 function pick(n){
   const list=inJar(n), votes=S.votes[n]||{};
-  if(S.won[n])return `<h2>We picked one</h2><p>${esc(S.won[n])}</p><h3>All the cucumbers</h3><ul class="cukes">${list.map(c=>`<li class="cuke"${c.text===S.won[n]?' style="background:#ffe46b;border-color:var(--red)"':''}>${line(c)}</li>`).join('')}</ul>${practice(n)}`;
+  if(S.won[n])return Object.keys(pointsOf(n)).length?`<h2>We picked one</h2><p class="more"><b>${esc(head(S.won[n]))}</b>${rest(S.won[n])?'\n'+esc(rest(S.won[n])):''}</p><h3>The votes</h3>${bars(n,[votes[me]].flat()[0])}${practice(n)}`:`<h2>We picked one</h2><p class="more"><b>${esc(head(S.won[n]))}</b>${rest(S.won[n])?'\n'+esc(rest(S.won[n])):''}</p><h3>All the cucumbers</h3><ul class="cukes">${list.map(c=>`<li class="cuke"${c.text===S.won[n]?' style="background:#ffe46b;border-color:var(--red)"':''}>${line(c)}</li>`).join('')}</ul>${practice(n)}`;
   if(voting){
-    const done=Object.keys(votes), mine=list.filter(c=>c.by!==me), max=Math.min(2,mine.length);
-    return `<h2>Which one should we make?</h2><p>Two stickers each. You can’t vote for your own cucumber.</p>${ON?'':'<h3>Who is voting?</h3>'}${people()}`+
-     (!me?'':votes[me]?`<p class="note">${ON?'Your stickers are on.':esc(me)+' has voted. Pass it on.'}</p>`:`<h3>${esc(nm(me))}, choose ${max===1?'one':'two'}</h3><ul class="cukes">${list.map(c=>`<li><button class="cuke" data-stick="${c.id}" aria-pressed="${chosen.includes(c.id)}"${c.by===me?' disabled':''}>${line(c)}</button></li>`).join('')}</ul><button class="go" data-vote>Put my stickers on</button>`)+
-     `<p class="note" role="status">${esc(note)}</p><h3>${done.length} of ${here(n).length} voted</h3><p>Results stay hidden until you open them.</p><div class="row" style="margin-top:12px"><button class="plain" data-open>Open the votes</button><button class="plain" data-collect>Back to collecting</button></div>`;
+    const done=Object.keys(votes).length, all=here(n).length, tie=S.tie?.[n], mine=[votes[me]].flat()[0], show=votes[me];
+    const top=tie&&!show?`<div class="cuke" id="tie" role="status" style="background:#ffe46b;border-color:var(--red);margin-bottom:18px"><strong>It’s a tie!</strong><ul class="dots">${tie.map(t=>`<li>${esc(title(t))}</li>`).join('')}</ul><small>Talk it over, then everyone votes again.</small></div>`:'';
+    const foot=`<p class="note" role="status">${esc(note)}</p>`;
+    if(show)return `<h2>The votes so far</h2><p>${done} of ${all} voted.</p>${ON&&!S.tally?.[n]?'<p class="note" role="status">Counting…</p>':bars(n,mine)}<p style="margin-top:18px">When everyone has voted, the winner shows up here by itself.</p>${foot}<div class="row"><button class="plain" data-open>Finish without waiting</button><button class="plain" data-collect>Back to the ideas</button></div>`;
+    return top+`<h2>Which one should we make?</h2><p>Choose one. You can’t choose your own, and you can’t change it later.</p>${ON?'':'<h3>Who is voting?</h3>'}${people()}`+
+     (!me?'':`<ul class="cukes" style="margin-top:16px">${list.map(c=>`<li><button class="cuke" data-stick="${c.id}" aria-pressed="${chosen.includes(c.id)}"${c.by===me?' disabled':''}>${line(c)}</button></li>`).join('')}</ul><button class="go" data-vote>Vote</button>`)+
+     foot+`<p>${done} of ${all} voted. You see the votes after you vote.</p><p style="margin-top:12px"><button class="plain" data-collect>Back to the ideas</button></p>`;
   }
   return `<div class="two"><div><h2>What’s in your head?</h2><p>Something that bugs you, a game you want to play, something silly. Write it your own way. Every idea is a cucumber.</p>${ON?'':'<h3>Who are you?</h3>'}${people()}
-   <form id="add"><label for="text">Your idea</label><textarea id="text" maxlength="600" rows="7">${esc(draft.text)}</textarea><button class="go">I found a cucumber!</button><p class="note" role="status">${esc(note)}</p></form></div>
-   <div><h2>${list.length} in the jar</h2>${list.length?`<ul class="cukes" style="margin-top:12px">${list.map(c=>`<li class="cuke">${line(c)}</li>`).join('')}</ul>`:'<p>Still empty.</p>'}<h3>Friday is voting day</h3><p>${day(plus(startOf(n),6))}. You need at least three cucumbers.</p><button class="go" data-start>Start the vote</button>${practice(n)}</div></div>`;
+   ${!inside()?`<p style="margin-top:16px">${ask('Log in to write')}</p></div>`:`<form id="add"><label for="title">Give it a title</label><input type="text" id="title" maxlength="50" autocomplete="off" value="${esc(draft.title)}"><label for="text">Tell us more</label><textarea id="text" maxlength="530" rows="6">${esc(draft.text)}</textarea><button class="go">I found a cucumber!</button><p class="note" role="status">${esc(note)}</p></form></div>`}
+   <div><h2>${list.length} in the jar</h2>${list.length?`<ul class="cukes" style="margin-top:12px">${list.map(c=>`<li class="cuke">${line(c)}</li>`).join('')}</ul>`:'<p>Still empty.</p>'}<h3>Friday is voting day</h3><p>${day(plus(startOf(n),6))}. You need at least three cucumbers.</p>${inside()?`<button class="go" data-start>${S.votes[n]?.[me]?'See the votes':'Vote'}</button>`:''}${practice(n)}</div></div>`;
 }
-const practice=n=>inJar(n).length&&(!ON||weekOf(n)<0)?`<h3>Just practising?</h3><button class="plain" data-empty>Empty this jar</button>`:'';
+const practice=n=>inside()&&inJar(n).length&&(!ON||weekOf(n)<0)?`<h3>Just practising?</h3><button class="plain" data-empty>Empty this jar</button>`:'';
 
+const pointsOf=n=>{if(ON)return S.tally?.[n]||{};const p={};Object.values(S.votes[n]||{}).flat().forEach(i=>p[i]=(p[i]||0)+1);return p};
+function bars(n,mine){
+  const p=pointsOf(n),sum=Object.values(p).reduce((a,b)=>a+b,0),best=Math.max(0,...Object.values(p));
+  return `<ul class="poll">${inJar(n).map(c=>[c,p[c.id]||0]).sort((a,b)=>b[1]-a[1]).map(([c,k])=>`<li class="${k&&k===best?'best':''}"><div><strong>${esc(head(c.text))}</strong><b>${k}</b></div><span class="bar" aria-hidden="true"><i style="width:${sum?k/sum*100:0}%"></i></span><small>By ${esc(nm(c.by))}${c.id===mine?'. You voted for this one.':''}</small></li>`).join('')}</ul>`}
 function tally(n){
   const pts={},list=inJar(n);Object.values(S.votes[n]||{}).flat().forEach(i=>pts[i]=(pts[i]||0)+1);
   const top=Math.max(...list.map(c=>pts[c.id]||0));
   return list.filter(c=>(pts[c.id]||0)===top);
 }
-function go(){big=false;planner='';at=0;$('small')?.remove();const m=/^#jar-(\d+)$/.exec(location.hash);jar=m&&+m[1]<13?+m[1]:null;note='';voting=false;chosen=[];
-  $('home').hidden=jar!==null;$('room').hidden=jar===null;
-  if(jar===null)home();else{step=jar?Math.min(3,Math.max(0,weekOf(jar))):0;room()}scrollTo(0,0)}
+let from='shelf';const login=()=>{from=jar===null?'shelf':'jar-'+jar;location.hash='login'};
+function go(){big=false;planner='';at=0;$('small')?.remove();const m=/^#jar-(\d+)$/.exec(location.hash);jar=m&&+m[1]<13?+m[1]:null;note='';voting=false;chosen=[];asking=location.hash==='#login'&&ON&&!token;
+  $('home').hidden=jar!==null||asking;$('room').hidden=jar===null&&!asking;
+  if(asking)room();else if(jar===null)home();else{step=jar?Math.min(3,Math.max(0,weekOf(jar))):0;room()}scrollTo(0,0)}
 addEventListener('hashchange',go);
 $('shelf').onclick=e=>{const b=e.target.closest('[data-jar]');if(b)location.hash='jar-'+b.dataset.jar};
-$('back').onclick=()=>{location.hash='shelf'};
+$('back').onclick=()=>{location.hash=asking?from:'shelf'};
+addEventListener('click',e=>{if(e.target.closest('[data-login]'))login();else if(e.target.closest('[data-out]')){if(box.length){$('who').firstChild.textContent='Wait until everything is sent.';return flush()}leave();home();flush()}});
 $('steps').onclick=e=>{const b=e.target.closest('[data-step]');if(b){step=+b.dataset.step;note='';planner='';room()}};
-$('panel').addEventListener('input',e=>{const t=e.target;if(t.id==='text')draft.text=t.value;else if(t.dataset.ans){planOf(jar,planner).a[t.dataset.ans]=t.value;save()}else if(t.dataset.wayt){planOf(jar,planner).ways[+t.dataset.wayt]=t.value;save()}});
+$('panel').addEventListener('input',e=>{const t=e.target;if(t.id==='text')draft.text=t.value;else if(t.id==='title')draft.title=t.value;else if(t.dataset.ans){planOf(jar,planner).a[t.dataset.ans]=t.value;save()}else if(t.dataset.wayt){planOf(jar,planner).ways[+t.dataset.wayt]=t.value;save()}});
 let sure=false;
 $('panel').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset,n=jar;
-  if('leave'in d){if(box.length&&offline){note='Wait until everything is sent.';return room()}leave();note='';room()}
+  if('leave'in d){if(box.length&&offline){note='Wait until everything is sent.';return room()}leave();note='';voting=false;planner='';room();flush()}
   else if('step0'in d){step=0;note='';room()}
   else if('kind'in d){S.kind[n]=d.kind;note='';save();send({op:'kind',jar:n,kind:d.kind});room()}
   else if('rekind'in d){delete S.kind[n];note='';save();send({op:'kind',jar:n,kind:''});room()}
@@ -355,30 +376,32 @@ $('panel').onclick=e=>{
   else if('addnick'in d){const v=$('nick').value.trim();if(v&&!S.people.includes(v))S.people.push(v);if(v){me=v;chosen=[];save();room()}}
   else if('start'in d){if(inJar(n).length<3)note='Find at least three cucumbers first.';else{voting=true;chosen=[];note=''}room()}
   else if('collect'in d){voting=false;note='';room()}
-  else if('stick'in d){chosen=chosen.includes(d.stick)?chosen.filter(x=>x!==d.stick):[...chosen,d.stick].slice(-2);room()}
-  else if('vote'in d){const max=Math.min(2,inJar(n).filter(c=>c.by!==me).length);if(chosen.length<max)note='Use both stickers.';else{(S.votes[n]??={})[me]=chosen;send({op:'vote',jar:n,picks:chosen});chosen=[];note='';save()}room()}
-  else if('open'in d&&ON){b.disabled=true;b.textContent='Counting…';(async()=>{try{while(busy||box.length&&!offline)await new Promise(r=>setTimeout(r,200));const x=await call({op:'count',jar:n});note=x.error||(x.tie?'It’s a tie: '+x.tie.join(' / ')+'. Talk it over, then vote again.':'');if(x.ok){S=x.state;save();if(S.won[n])voting=false}}catch{note='No internet. Try again.'}if(jar===n){room();scrollTo(0,0)}})()}
+  else if('stick'in d){chosen=[d.stick];note='';room()}
+  else if('vote'in d){if(!chosen.length)note=inJar(n).some(c=>c.by!==me)?'Choose one first.':'Wait for someone else’s idea.';else{(S.votes[n]??={})[me]=chosen;delete S.tally?.[n];send({op:'vote',jar:n,picks:chosen});chosen=[];note='';save()}room()}
+  else if('open'in d&&!sure&&Object.keys(S.votes[n]||{}).length<here(n).length){const k=Object.keys(S.votes[n]||{}).length;if(!k)note='Nobody has voted yet.';else{note=`Only ${k} of ${here(n).length} voted. Wait for the others, or tap again to finish now.`;sure=true;setTimeout(()=>{sure=false},6000)}room()}
+  else if('open'in d&&ON){sure=false;b.disabled=true;b.textContent='Finishing…';(async()=>{try{while(busy||box.length&&!offline)await new Promise(r=>setTimeout(r,200));const x=await call({op:'count',jar:n});note=x.error||'';if(x.ok){S=x.state;if(x.tie)(S.tie??={})[n]=x.tie;save();if(S.won[n])voting=false}}catch{note='No internet. Try again.'}if(jar===n){room();scrollTo(0,0)}})()}
   else if('open'in d){if(!Object.keys(S.votes[n]||{}).length){note='Nobody has voted yet.';return room()}
-    const w=tally(n);if(w.length>1){note='It’s a tie: '+w.map(c=>c.text).join(' / ')+'. Talk it over, then vote again.';S.votes[n]={}}else{S.won[n]=w[0].text;voting=false;note=''}save();room();scrollTo(0,0)}
+    const w=tally(n);if(w.length>1){(S.tie??={})[n]=w.map(c=>c.text);S.votes[n]={};note=''}else{delete S.tie?.[n];S.won[n]=w[0].text;voting=false;note=''}save();room();scrollTo(0,0)}
   else if('empty'in d){if(!sure){sure=true;b.textContent='Tap again to empty it';setTimeout(()=>{sure=false},4000);return}
-    sure=false;S.cukes=S.cukes.filter(c=>c.jar!==n);delete S.votes[n];delete S.won[n];delete S.works[n];delete S.plans[n];delete S.kind[n];delete S.opened[n];S.notes=S.notes.filter(x=>x.jar!==n);voting=false;note='';save();send({op:'empty',jar:n});room()}
+    sure=false;S.cukes=S.cukes.filter(c=>c.jar!==n);delete S.votes[n];delete S.won[n];delete S.works[n];delete S.plans[n];delete S.kind[n];delete S.opened[n];delete S.tie?.[n];S.notes=S.notes.filter(x=>x.jar!==n);voting=false;note='';save();send({op:'empty',jar:n});room()}
 };
+function putIn(){const t=(draft.title.trim()+'\n'+(draft.text||'').trim()).trim();
+  const c={id:newId(),jar,text:t,by:me};S.cukes.push(ON?{...c,id:'x'+c.id}:c);send({op:'cuke',...c});draft={};note='Plop! It’s in the jar.';save()}
 $('panel').addEventListener('submit',e=>{e.preventDefault();
-  if(e.target.id==='door'){joining={word:$('jw').value,nick:$('jn').value,pin:$('jp').value,role:$('jr').value};const b=e.target.querySelector('.go');b.disabled=true;b.textContent='Opening…';
-    call({op:'join',...joining,since:jar}).then(x=>{if(x.ok){token=x.token;write(MINE,token);me=token.split('.')[0];S=x.state;save();joining={};note=''}else note=x.error},()=>{note='No internet. Try again.'}).then(()=>room());return}
+  if(e.target.id==='door'){joining={word:$('jw').value,nick:$('jn').value,pin:$('jp').value};const b=e.target.querySelector('.go');b.disabled=true;b.textContent='Opening…';
+    call({op:'join',...joining,since:Math.max(1,current())}).then(x=>{if(x.ok){token=x.token;write(MINE,token);me=token.split('.')[0];S=x.state;save();joining={};note='';asking=false;location.hash=from;return true}note=x.error},()=>{note='No internet. Try again.'}).then(ok=>ok||room());return}
   if(e.target.id==='work'){let u=$('url').value.trim();if(u&&!isFile(u)&&!/^https?:/.test(u))u='https://'+u;
     if(!isFile(u)&&!isWeb(u)){$('work').querySelector('.note').textContent='It should start with https://';return}
     (S.works[jar]??={})[maker]=u;note='';save();send({op:'work',jar,maker,url:u});return room()}
   if(e.target.id==='talkform'){const x=$('ctext').value.trim();if(!x){note='Finish the sentence first.';$('talk').innerHTML=talk(jar);return}
     me=$('cby').value;const c0={id:newId(),jar,for:maker,by:me,kind:$('ckind').value,text:x};S.notes.push(c0);send({op:'note',...c0});note='Added.';save();$('talk').innerHTML=talk(jar);
     const c=$('makers').querySelector('[aria-pressed=true] small:last-child');c.textContent=countOf(jar,maker);return}
-  const t=$('text').value.trim();
-  if(!me)note='Add your nickname first.';else if(!t)note='Write your idea first.';
-  else{const c={id:newId(),jar,text:t,by:me};S.cukes.push(ON?{...c,id:'x'+c.id}:c);send({op:'cuke',...c});draft={};note='Plop! It’s in the jar.';save()}
+  draft.text=$('text').value;draft.title=$('title').value;
+  if(!draft.title.trim())note='Give it a title first.';else if(!me)note='Add your nickname first.';else putIn();
   room()});
 $('panel').addEventListener('change',e=>{if(e.target.id==='pic'&&e.target.files[0])addPhoto(e.target.files[0],planOf(jar,planner))});
 $('panel').addEventListener('keydown',e=>{if(e.target.id==='nick'&&e.key==='Enter'){e.preventDefault();$('panel').querySelector('[data-addnick]').click()}});
-if(ON){flush();setInterval(()=>document.visibilityState==='visible'&&flush(),20000);addEventListener('online',flush);document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&flush())}
+if(ON){flush();setInterval(()=>token&&document.visibilityState==='visible'&&flush(),20000);addEventListener('online',flush);document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&flush())}
 go();
 }</script>
 </body></html>
