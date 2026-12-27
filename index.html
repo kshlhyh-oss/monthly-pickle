@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Monthly Pickle</title>
 <meta name="robots" content="noindex,nofollow">
-<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light dark;--wall:light-dark(#ffd23e,#17351d);--ink:light-dark(#14301a,#f4f7d9);--wood:light-dark(#c4532d,#8d3a1f);--wood2:light-dark(#8f3819,#5e2411);--paper:light-dark(#fffef4,#22482a);--line:light-dark(#14301a,#d9e7b4);--red:#d93a22;--cuke:#4fae3a;--ripe:#7f9a1f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -124,7 +124,7 @@ const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const here=n=>S.people.filter(p=>(S.since?.[p]||1)<=n);                 // who had joined by that month
 async function call(q){
   const r=await fetch(SHARED_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...q,token}),signal:AbortSignal.timeout?.(30000)});
-  const x=await r.json();if(x.out)leave();return x}
+  const x=await r.json();if(x.out&&token){leave();setTimeout(()=>{refresh();flush()})}return x}
 function leave(){token='';me='';box=[];write(MINE,'');write(BOX,[]);S={...S,people:[],names:{},cukes:[],votes:{},won:{},works:{},notes:[],kind:{},plans:{},opened:{}};save()}
 // send in order; keep what could not be sent and try again
 function send(q){if(!ON)return;box.push(q);write(BOX,box);flush()}
@@ -318,7 +318,7 @@ const line=c=>`<strong>${esc(head(c.text))}</strong>${rest(c.text)?`<span class=
 
 function pick(n){
   const list=inJar(n), votes=S.votes[n]||{};
-  if(S.won[n])return Object.keys(pointsOf(n)).length?`<h2>We picked one</h2><p class="more"><b>${esc(head(S.won[n]))}</b>${rest(S.won[n])?'\n'+esc(rest(S.won[n])):''}</p><h3>The votes</h3>${bars(n,[votes[me]].flat()[0])}${practice(n)}`:`<h2>We picked one</h2><p class="more"><b>${esc(head(S.won[n]))}</b>${rest(S.won[n])?'\n'+esc(rest(S.won[n])):''}</p><h3>All the cucumbers</h3><ul class="cukes">${list.map(c=>`<li class="cuke"${c.text===S.won[n]?' style="background:#ffe46b;border-color:var(--red)"':''}>${line(c)}</li>`).join('')}</ul>${practice(n)}`;
+  if(S.won[n])return `<h2>We picked one</h2><p class="more"><b>${esc(head(S.won[n]))}</b></p>${Object.keys(pointsOf(n)).length?`<h3>The votes</h3>${bars(n,[votes[me]].flat()[0])}`:''}<h3>Everything we wrote</h3><ul class="cukes">${list.map(c=>`<li class="cuke"${c.text===S.won[n]?' style="background:#ffe46b;border-color:var(--red)"':''}>${line(c)}</li>`).join('')}</ul>`;
   if(voting){
     const done=Object.keys(votes).length, all=here(n).length, tie=S.tie?.[n], mine=[votes[me]].flat()[0], show=votes[me];
     const top=tie&&!show?`<div class="cuke" id="tie" role="status" style="background:#ffe46b;border-color:var(--red);margin-bottom:18px"><strong>It’s a tie!</strong><ul class="dots">${tie.map(t=>`<li>${esc(title(t))}</li>`).join('')}</ul><small>Talk it over, then everyone votes again.</small></div>`:'';
@@ -330,9 +330,8 @@ function pick(n){
   }
   return `<div class="two"><div><h2>What’s in your head?</h2><p>Something that bugs you, a game you want to play, something silly. Write it your own way. Every idea is a cucumber.</p>${ON?'':'<h3>Who are you?</h3>'}${people()}
    ${!inside()?`<p style="margin-top:16px">${ask('Log in to write')}</p></div>`:`<form id="add"><label for="title">Give it a title</label><input type="text" id="title" maxlength="50" autocomplete="off" value="${esc(draft.title)}"><label for="text">Tell us more</label><textarea id="text" maxlength="530" rows="6">${esc(draft.text)}</textarea><button class="go">I found a cucumber!</button><p class="note" role="status">${esc(note)}</p></form></div>`}
-   <div><h2>${list.length} in the jar</h2>${list.length?`<ul class="cukes" style="margin-top:12px">${list.map(c=>`<li class="cuke">${line(c)}</li>`).join('')}</ul>`:'<p>Still empty.</p>'}<h3>Friday is voting day</h3><p>${day(plus(startOf(n),6))}. You need at least three cucumbers.</p>${inside()?`<button class="go" data-start>${S.votes[n]?.[me]?'See the votes':'Vote'}</button>`:''}${practice(n)}</div></div>`;
+   <div><h2>${list.length} in the jar</h2>${list.length?`<ul class="cukes" style="margin-top:12px">${list.map(c=>`<li class="cuke">${line(c)}</li>`).join('')}</ul>`:'<p>Still empty.</p>'}<h3>Friday is voting day</h3><p>${day(plus(startOf(n),6))}. You need at least three cucumbers.</p>${inside()?`<button class="go" data-start>${S.votes[n]?.[me]?'See the votes':'Vote'}</button>`:''}</div></div>`;
 }
-const practice=n=>inside()&&inJar(n).length&&(!ON||weekOf(n)<0)?`<h3>Just practising?</h3><button class="plain" data-empty>Empty this jar</button>`:'';
 
 const pointsOf=n=>{if(ON)return S.tally?.[n]||{};const p={};Object.values(S.votes[n]||{}).flat().forEach(i=>p[i]=(p[i]||0)+1);return p};
 function bars(n,mine){
@@ -382,8 +381,6 @@ $('panel').onclick=e=>{
   else if('open'in d&&ON){sure=false;b.disabled=true;b.textContent='Finishing…';(async()=>{try{while(busy||box.length&&!offline)await new Promise(r=>setTimeout(r,200));const x=await call({op:'count',jar:n});note=x.error||'';if(x.ok){S=x.state;if(x.tie)(S.tie??={})[n]=x.tie;save();if(S.won[n])voting=false}}catch{note='No internet. Try again.'}if(jar===n){room();scrollTo(0,0)}})()}
   else if('open'in d){if(!Object.keys(S.votes[n]||{}).length){note='Nobody has voted yet.';return room()}
     const w=tally(n);if(w.length>1){(S.tie??={})[n]=w.map(c=>c.text);S.votes[n]={};note=''}else{delete S.tie?.[n];S.won[n]=w[0].text;voting=false;note=''}save();room();scrollTo(0,0)}
-  else if('empty'in d){if(!sure){sure=true;b.textContent='Tap again to empty it';setTimeout(()=>{sure=false},4000);return}
-    sure=false;S.cukes=S.cukes.filter(c=>c.jar!==n);delete S.votes[n];delete S.won[n];delete S.works[n];delete S.plans[n];delete S.kind[n];delete S.opened[n];delete S.tie?.[n];S.notes=S.notes.filter(x=>x.jar!==n);voting=false;note='';save();send({op:'empty',jar:n});room()}
 };
 function putIn(){const t=(draft.title.trim()+'\n'+(draft.text||'').trim()).trim();
   const c={id:newId(),jar,text:t,by:me};S.cukes.push(ON?{...c,id:'x'+c.id}:c);send({op:'cuke',...c});draft={};note='Plop! It’s in the jar.';save()}
