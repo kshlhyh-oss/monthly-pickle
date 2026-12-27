@@ -106,6 +106,7 @@ const $=i=>document.getElementById(i), esc=t=>String(t??'').replace(/[&<>"']/g,c
 const YEAR=2027, KEY='monthly-pickle-v1', MON='January February March April May June July August September October November December'.split(' ');
 const SHARED_URL='https://script.google.com/macros/s/AKfycbwpT2MpZhMeOsEOwpJhIXEZ5BUf5enWZPQ7rJTTN6nUbUdUyptFOUlRLWIOcgzkiHfI/exec';     // web address of the family notebook. Empty: this device only
 const KEEPER='monthlypickle@gmail.com';         // email of the jar keeper, shown to visitors on the locked jars
+const BOSS='Judy';      // the only nickname that gets the buttons that can't be undone
 const STEPS=[['Pick','the idea'],['Mix','the plan'],['Jar','make and try'],['Taste','fix and choose']];
 let S={people:[],cukes:[],votes:{},won:{},works:{},notes:[],kind:{},plans:{},opened:{},final:{}}; try{S={...S,...JSON.parse(localStorage[KEY]||'{}')}}catch{}
 const save=()=>{try{localStorage[KEY]=JSON.stringify(S)}catch{}};
@@ -159,6 +160,7 @@ async function showPhotos(){for(const im of document.querySelectorAll('img[data-
 const door=()=>`<h2>Log in</h2><p>For the family. You only do this once on each phone.</p><form id="door"><label for="jw">The family word</label><input type="text" id="jw" autocapitalize="off" autocomplete="off" value="${esc(joining.word)}"><label for="jn">Your nickname, not your real name</label><input type="text" id="jn" maxlength="14" autocomplete="off" value="${esc(joining.nick)}"><label for="jp">Four numbers only you know</label><input type="text" id="jp" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(joining.pin)}"><div class="row" style="margin-top:18px"><button class="go" style="margin:0">Log in</button></div><p class="note" role="status">${esc(note)}</p></form><p>Been here before? Use the same nickname and numbers.</p>`;
 const ask=t=>`<button class="plain" data-login>${t}</button>`;
 const locked=()=>`<h2>This jar is for the family</h2><p>You can look inside jar No. 0 and jar No. 1. For the other jars, please write to the jar keeper${KEEPER?`: <a href="mailto:${KEEPER}">${KEEPER}</a>`:'.'}</p><div class="row" style="margin-top:18px"><button class="go" style="margin:0" data-login>Log in</button></div>`;
+const boss=()=>!ON||inside()&&nm(me).toLowerCase()===BOSS.toLowerCase();
 const youAre=()=>!me?'':`<p>You are <b>${esc(nm(me))}</b>. <button class="plain" data-leave>Log out</button></p>`;
 
 const inJar=n=>S.cukes.filter(c=>c.jar===n);
@@ -287,7 +289,7 @@ function mixStep(n){
      `<p class="note" role="status">${esc(note)}</p><div class="row"><button class="plain" data-prev>Back</button><button class="go" style="margin:0" data-next>${at===list.length-1?TEAM[n]?'My sheet is done':'My plan is done':'Next'}</button></div>`;
   }
   return top+`<p>Everyone plans alone. Nobody looks until the plans are opened.</p>${ON?`${!inside()?'':`<button class="go" data-plan="${esc(me)}">${S.plans[n]?.[me]?.done?'Change my plan':'Plan mine'}</button>`}<ul class="dots">${donePlans(n).map(p=>`<li>${esc(nm(p))}’s plan is in</li>`).join('')}</ul>`:`<h3>Who is planning?</h3>${S.people.length?`<div class="row">${S.people.map(p=>`<button class="who" data-plan="${esc(p)}">${esc(p)}${S.plans[n]?.[p]?.done?' ✓':''}</button>`).join('')}</div>`:people()}`}
-   <h3>${done.length} ${done.length===1?'plan is':'plans are'} in</h3>${inside()?'<button class="go" style="margin-top:0" data-openplans>Open the plans</button>':''}<p class="note" role="status">${esc(note)}</p>${MONTHS[n]?`<p>${asks(n).length} questions, made for this month’s idea.</p>`:`<p>These are the questions for: ${KIND[S.kind[n]][0].toLowerCase()}. ${inside()?'<button class="plain" data-rekind>Change the kind</button>':''}</p>`}`;
+   <h3>${done.length} ${done.length===1?'plan is':'plans are'} in</h3>${boss()?'<button class="go" style="margin-top:0" data-openplans>Open the plans</button>':inside()?`<p>When they are all in, ${BOSS} opens them.</p>`:''}<p class="note" role="status">${esc(note)}</p>${MONTHS[n]?`<p>${asks(n).length} questions, made for this month’s idea.</p>`:`<p>These are the questions for: ${KIND[S.kind[n]][0].toLowerCase()}. ${inside()?'<button class="plain" data-rekind>Change the kind</button>':''}</p>`}`;
 }
 const photoBox=P=>`${P.photo?`<img src="${P.photo}" alt="Your drawing">`:''}<label class="plain pick" for="pic">${P.photo?'Change the photo':'Add a photo'}</label><input type="file" id="pic" accept="image/*">`;
 const listBoxes=(q,a,to)=>many(q).map((k,i)=>`<label for="${to+k}">${q.one} ${i+1}</label><textarea id="${to+k}" data-${to}="${k}" rows="3" maxlength="1000">${esc(a[k])}</textarea>`).join('');
@@ -308,7 +310,7 @@ function teamMix(n,top,done){
     const mine=S.plans[n]?.[me]?.done, left=here(n).filter(p=>!done.includes(p));
     return top+path+(!inside()?'':mine?`<article class="sheet"><h3>${esc(nm(me))}’s sheet</h3>${sheet(n,planOf(n,me).a,drawing(n,me))}</article><div class="row" style="margin-top:14px"><button class="go" style="margin:0" data-print="${esc(me)}">Print</button><button class="plain" data-plan="${esc(me)}">Change my sheet</button></div>`
       :`<p>Fill in your own sheet first. It has ${asks(n).length} pages. Nobody sees it until the sheets are opened.</p><button class="go" data-plan="${esc(me)}">${S.plans[n]?.[me]?'Go on with my sheet':'Start my sheet'}</button>`)+
-      `<h3>${done.length} of ${here(n).length} sheets are in</h3>${left.length?`<p>Still writing: ${left.map(p=>esc(nm(p))).join(', ')}</p>`:''}${inside()&&done.length?'<button class="plain" style="margin-top:14px" data-openplans>Open all the sheets</button>':''}${say}`;
+      `<h3>${done.length} of ${here(n).length} sheets are in</h3>${left.length?`<p>Still writing: ${left.map(p=>esc(nm(p))).join(', ')}</p>`:''}${boss()&&done.length?'<button class="plain" style="margin-top:14px" data-openplans>Open all the sheets</button>':inside()?`<p>When they are all in, ${BOSS} opens them.</p>`:''}${say}`;
   }
   return top+path+(f?`<article class="sheet final">${finalHTML(n)}</article><div class="row" style="margin-top:14px"><button class="go" style="margin:0" data-print="final">Print</button>${inside()?'<button class="plain" data-brieffinal>Copy for Claude</button><button class="plain" data-fin>Change the final plan</button>':''}</div>`
      :`<p>Read every sheet together. Then choose the best parts and write one final plan.</p>${inside()?'<button class="go" data-fin>Write the final plan</button>':''}`)+
@@ -390,7 +392,7 @@ function pick(n){
     const done=Object.keys(votes).length, all=here(n).length, tie=S.tie?.[n], mine=[votes[me]].flat()[0], show=votes[me];
     const top=tie&&!show?`<div class="cuke" id="tie" role="status" style="background:#ffe46b;border-color:var(--red);margin-bottom:18px"><strong>It’s a tie!</strong><ul class="dots">${tie.map(t=>`<li>${esc(title(t))}</li>`).join('')}</ul><small>Talk it over, then everyone votes again.</small></div>`:'';
     const foot=`<p class="note" role="status">${esc(note)}</p>`;
-    if(show)return `<h2>The votes so far</h2><p>${done} of ${all} voted.</p>${ON&&!S.tally?.[n]?'<p class="note" role="status">Counting…</p>':bars(n,mine)}<p style="margin-top:18px">When everyone has voted, the winner shows up here by itself.</p>${foot}<div class="row"><button class="plain" data-open>Finish without waiting</button><button class="plain" data-collect>Back to the ideas</button></div>`;
+    if(show)return `<h2>The votes so far</h2><p>${done} of ${all} voted.</p>${ON&&!S.tally?.[n]?'<p class="note" role="status">Counting…</p>':bars(n,mine)}<p style="margin-top:18px">When everyone has voted, the winner shows up here by itself.</p>${foot}<div class="row">${boss()?'<button class="plain" data-open>Finish without waiting</button>':''}<button class="plain" data-collect>Back to the ideas</button></div>`;
     return top+`<h2>Which one should we make?</h2><p>Choose one. You can’t choose your own, and you can’t change it later.</p>${ON?'':'<h3>Who is voting?</h3>'}${people()}`+
      (!me?'':`<ul class="cukes" style="margin-top:16px">${list.map(c=>`<li><button class="cuke" data-stick="${c.id}" aria-pressed="${chosen.includes(c.id)}"${c.by===me?' disabled':''}>${line(c)}</button></li>`).join('')}</ul><button class="go" data-vote>Vote</button>`)+
      foot+`<p>${done} of ${all} voted. You see the votes after you vote.</p><p style="margin-top:12px"><button class="plain" data-collect>Back to the ideas</button></p>`;
