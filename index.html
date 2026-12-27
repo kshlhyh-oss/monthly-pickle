@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monthly Pickle</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--wall:light-dark(#ffd23e,#17351d);--ink:light-dark(#14301a,#f4f7d9);--wood:light-dark(#c4532d,#8d3a1f);--wood2:light-dark(#8f3819,#5e2411);--paper:light-dark(#fffef4,#22482a);--line:light-dark(#14301a,#d9e7b4);--red:#d93a22;--cuke:#4fae3a;--ripe:#7f9a1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.55 "Gothic A1",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fat{font-family:"Bagel Fat One","Gothic A1",sans-serif;font-weight:400;line-height:1.08;margin:0}
+p{margin:0}button,input,select,textarea{font:inherit;color:inherit}[hidden]{display:none!important}
+:focus-visible{outline:4px solid var(--red);outline-offset:3px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<div id="home">
+<style>
+header{max-width:1100px;margin:auto;padding:28px 20px 6px}
+header h1{font-size:clamp(44px,12vw,92px)}
+header p{font-size:19px;margin-top:8px;max-width:34em}
+#shelf{--h:236px;max-width:1100px;margin:14px auto 0;padding:0 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:var(--h);background:linear-gradient(var(--wood) 0 13px,var(--wood2) 13px 18px,transparent 18px) 0 calc(var(--h) - 26px)/100% var(--h)}
+#shelf button{border:0;background:none;padding:0 4px 26px;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+#shelf svg{width:min(100%,128px);height:auto;display:block;transition:transform .2s;transform-origin:50% 100%}
+#shelf button:hover svg{transform:rotate(-3deg)}
+#shelf .now svg{animation:hop 2.4s ease-in-out infinite}
+@keyframes hop{0%,70%,100%{transform:none}78%{transform:translateY(-9px) rotate(-3deg)}88%{transform:translateY(0) rotate(2deg)}}
+.tag{position:absolute;top:6px;z-index:2;background:var(--red);color:#fff;font-weight:800;font-size:14px;line-height:1.2;padding:6px 11px;border-radius:16px;white-space:nowrap}
+#shelf .later{opacity:.62}
+@media(min-width:760px){#shelf{--h:262px;grid-template-columns:repeat(5,minmax(0,1fr))}#shelf svg{width:146px}}
+#crate{max-width:1100px;margin:26px auto 0;padding:0 20px 60px}
+#crate h2{font-size:32px}#crate>p{margin:6px 0 14px}
+#crate ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+#panel textarea{line-height:1.5;resize:vertical;display:block}
+#crate li{white-space:pre-line;background:var(--cuke);color:#0c2411;font-weight:600;border-radius:26px;padding:11px 20px;max-width:100%;overflow-wrap:anywhere}
+</style>
+<header><h1>Monthly Pickle</h1><p>We get into one pickle a month. Then we get out of it.</p></header>
+<main id="shelf" aria-label="Shelf of jars, one for each month"></main>
+<section id="crate"><h2>In a Pickle</h2><p>Ideas nobody picked yet. They can come back any month.</p><ul id="left"></ul></section>
+</div>
+
+<div id="room" hidden>
+<style>
+#room{max-width:1100px;margin:auto;padding:16px 20px 70px}
+.back{border:3px solid var(--line);background:var(--paper);border-radius:24px;min-height:46px;padding:6px 18px;font-weight:800;cursor:pointer}
+#top{display:grid;grid-template-columns:112px minmax(0,1fr);gap:18px;align-items:center;margin:16px 0 18px}
+#top svg{width:100%;height:auto;display:block}#top h1{font-size:clamp(30px,7vw,52px);overflow-wrap:anywhere}#top p{margin-top:6px}
+#steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#steps button{border:3px solid var(--line);background:transparent;border-radius:14px 14px 0 0;border-bottom:0;min-height:58px;padding:6px 2px;cursor:pointer;font-size:14px;line-height:1.25}
+#steps b{display:block;font:400 21px/1.1 "Bagel Fat One",sans-serif}
+#steps [aria-selected=true]{background:var(--paper)}
+#panel{background:var(--paper);border:3px solid var(--line);border-radius:0 0 18px 18px;padding:22px 18px 26px}
+#panel h2{font-size:30px;margin-bottom:6px}#panel h3{font-size:22px;margin:26px 0 10px}
+#panel label{display:block;font-weight:800;margin:14px 0 5px}
+#panel input[type=text],#panel select,#panel textarea{width:100%;min-height:50px;border:3px solid var(--line);border-radius:12px;background:var(--wall);padding:8px 12px;font-size:17px}
+#panel select option{background:#fffef4;color:#14301a}
+.go{display:inline-block;margin-top:16px;border:0;background:var(--red);color:#fff;border-radius:28px;min-height:54px;padding:10px 26px;font-weight:800;font-size:18px;cursor:pointer}
+.plain{border:3px solid var(--line);background:none;border-radius:24px;min-height:46px;padding:6px 16px;font-weight:800;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.who{border:3px solid var(--line);background:none;border-radius:24px;min-height:46px;padding:6px 18px;font-weight:800;cursor:pointer}
+.who[aria-pressed=true]{background:var(--ink);color:var(--wall)}
+.cukes{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cuke{width:100%;text-align:left;background:var(--cuke);color:#0c2411;border:4px solid transparent;border-radius:30px;padding:12px 20px;overflow-wrap:anywhere;display:block}
+.cuke strong{white-space:pre-line;font-weight:600;display:block;font-size:18px;line-height:1.3}.cuke small{font-size:14px}
+button.cuke{cursor:pointer}button.cuke:disabled{opacity:.45;cursor:default}
+.cuke[aria-pressed=true]{border-color:var(--red);background:#ffe46b}
+.note{font-weight:600;margin-top:12px;min-height:26px}
+.two{display:grid;gap:26px}@media(min-width:820px){.two{grid-template-columns:1fr 1fr}#top{grid-template-columns:170px minmax(0,1fr)}}
+#panel img{width:100%;height:auto;border-radius:10px;display:block;margin-top:12px}
+#makers{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin:16px 0}
+#makers button{border:3px solid var(--line);background:none;border-radius:16px;padding:8px 6px;cursor:pointer;font-weight:800;overflow-wrap:anywhere}
+#makers small{display:block;font-weight:400;font-size:14px}
+#makers [aria-pressed=true]{background:var(--ink);color:var(--wall)}
+.stage{border:4px solid var(--line);border-radius:22px;overflow:hidden;background:#fff;height:min(74vh,640px);max-width:420px;margin:14px auto 0}
+.stage iframe{width:100%;height:100%;border:0;display:block}
+#live{height:min(80vh,720px);max-width:460px;margin:14px auto 0}
+a.plain{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.stage.big{position:fixed;inset:0;max-width:none;height:100dvh;border-radius:0;border:0;z-index:50;margin:0;padding-top:58px;background:var(--wall)}
+#small{position:fixed;top:6px;right:12px;z-index:60}
+.bar{height:10px;border-radius:9px;background:var(--wall);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--cuke)}
+.way{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:start;margin-top:12px}.way .who{padding:6px 4px}
+.pick{display:inline-flex!important;align-items:center;margin-top:14px!important}#pic{position:absolute;opacity:0;width:1px;height:1px}#pic:focus-visible+*{outline:4px solid var(--red)}
+.plans{display:grid;gap:16px;margin-top:16px}@media(min-width:820px){.plans{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
+.plans article{border:3px solid var(--line);border-radius:16px;padding:16px}.qa{margin:14px 0;white-space:pre-line;overflow-wrap:anywhere}.qa b{display:block;font-size:15px}
+.say{list-style:none;margin:0;padding:0;display:grid;gap:10px}.say li{border:3px solid var(--line);border-radius:16px;padding:10px 14px;overflow-wrap:anywhere}.say b{display:block;font-size:14px}.say small{font-size:14px}
+.stuck{background:light-dark(#ffd9cf,#5e2a1f)}.liked{background:light-dark(#fff0a8,#4c4413)}.wish{background:light-dark(#d9efff,#1c3f52)}
+#panel ul.dots{padding-left:20px;margin:8px 0}#panel ul.dots li{margin:7px 0}
+</style>
+<button class="back" id="back">Back to the shelf</button>
+<div id="top"><div id="bigjar"></div><div><h1 id="name"></h1><p id="when"></p></div></div>
+<div id="steps" role="tablist"></div>
+<section id="panel"></section>
+<p id="net" class="note" role="status" hidden>No internet. What you wrote is safe here and will be sent soon.</p>
+</div>
+
+<script>{
+const $=i=>document.getElementById(i), esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const YEAR=2027, KEY='monthly-pickle-v1', MON='January February March April May June July August September October November December'.split(' ');
+const SHARED_URL='https://script.google.com/macros/s/AKfycbyEKSDSsTCk2RfC06ZUP3SYMbeQ7lg37ELF9iSrSPqQ3O6M6r1oKgp7lXeuVAGRL747nA/exec';     // web address of the family notebook. Empty: this device only
+const STEPS=[['Pick','the idea'],['Mix','the plan'],['Jar','make and try'],['Taste','fix and choose']];
+let S={people:[],cukes:[],votes:{},won:{},works:{},notes:[],kind:{},plans:{},opened:{}}; try{S={...S,...JSON.parse(localStorage[KEY]||'{}')}}catch{}
+const save=()=>{try{localStorage[KEY]=JSON.stringify(S)}catch{}};
+let jar=null, step=0, me=S.people[0]||'', voting=false, chosen=[], note='', draft={}, maker='', big=false, live=null, shown='', planner='', at=0;
+
+// each month starts on its first Saturday and runs four weeks, Saturday to Friday
+const startOf=n=>{const d=new Date(YEAR,n-1,1);d.setDate(1+(6-d.getDay()+7)%7);return d};
+const plus=(d,k)=>{const x=new Date(d);x.setDate(x.getDate()+k);return x};
+const day=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const today=new Date();today.setHours(0,0,0,0);
+const weekOf=n=>Math.floor((today-startOf(n))/6048e5+1e-3);          // below 0: not started, 4 and up: finished
+const current=()=>{for(let n=1;n<=12;n++)if(weekOf(n)<4)return n;return 12};
+
+// ---------- the family notebook: what one phone writes, every phone sees ----------
+const ON=!!SHARED_URL, MINE='monthly-pickle-me', BOX='monthly-pickle-box';
+const read=(k,or)=>{try{return JSON.parse(localStorage[k])??or}catch{return or}}, write=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};
+let token=ON?read(MINE,''):'', box=ON?read(BOX,[]):[], busy=false, offline=false, joining={};
+const inside=()=>!ON||!!token;
+if(ON)me=token.split?.('.')[0]||'';
+const nm=p=>S.names?.[p]||p;
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const here=n=>S.people.filter(p=>(S.since?.[p]||1)<=n);                 // who had joined by that month
+async function call(q){
+  const r=await fetch(SHARED_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...q,token}),signal:AbortSignal.timeout?.(30000)});
+  const x=await r.json();if(x.out)leave();return x}
+function leave(){token='';me='';box=[];write(MINE,'');write(BOX,[]);S={...S,people:[],names:{},cukes:[],votes:{},won:{},works:{},notes:[],kind:{},plans:{},opened:{}};save()}
+// send in order; keep what could not be sent and try again
+function send(q){if(!ON)return;box.push(q);write(BOX,box);flush()}
+async function flush(){
+  if(!ON||busy||!token)return;busy=true;let last=null;
+  try{while(box.length){const x=await call(box[0]);if(!x.ok&&x.kept)throw 0;box.shift();write(BOX,box);if(x.ok)last=x.state;else{note=x.error;last=last||S}}offline=false;
+    if(!last){const x=await call({op:'get'});if(x.ok)last=x.state}
+  }catch{offline=true}
+  busy=false;if(box.length&&!offline)return flush();if(last&&last!==S&&!box.length)take(last);tellOffline()}
+function take(st){
+  const was=JSON.stringify(S), own=S.plans;
+  for(const n in own)if(own[n][me]&&!st.opened[n]){const mine=own[n][me],theirs=st.plans[n]?.[me];(st.plans[n]??={})[me]=!theirs||planner&&+n===jar?mine:{...theirs,photo:mine.photo}}
+  S=st;save();if(JSON.stringify(S)!==was)refresh()}
+function refresh(){
+  if(jar===null)return home();
+  const f=document.activeElement;if(planner||draft.text||f&&/^(TEXTAREA|INPUT|SELECT)$/.test(f.tagName))return;
+  if(step===2&&$('talk')&&(workOf(jar,maker)===shown)){$('talk').innerHTML=talk(jar);for(const b of $('makers').children)b.lastElementChild.textContent=workOf(jar,b.dataset.maker)?countOf(jar,b.dataset.maker):'Not in yet';return}
+  const y=scrollY;room();scrollTo(0,y)}
+function tellOffline(){$('net').hidden=!(offline&&box.length);}
+const photos={};
+async function showPhotos(){for(const im of document.querySelectorAll('img[data-photo]')){const p=im.dataset.photo,k=jar+'|'+p;
+  if(!photos[k])try{photos[k]=(await call({op:'getphoto',jar,who:p})).photo}catch{}
+  if(photos[k]){im.src=photos[k];im.hidden=false}}}
+const door=()=>`<h2>Come in</h2><p>This jar belongs to the family.</p><form id="door"><label for="jw">The family word</label><input type="text" id="jw" autocapitalize="off" autocomplete="off" value="${esc(joining.word)}"><label for="jn">Your nickname, not your real name</label><input type="text" id="jn" maxlength="14" autocomplete="off" value="${esc(joining.nick)}"><label for="jp">Four numbers only you know</label><input type="text" id="jp" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(joining.pin)}"><label for="jr">I want to…</label><select id="jr"><option value="make">make things and vote</option><option value="taste"${joining.role==='taste'?' selected':''}>only vote and comment</option></select><button class="go">Come in</button><p class="note" role="status">${esc(note)}</p></form><p>Been here before? Use the same nickname and numbers.</p>`;
+const youAre=()=>`<p>You are <b>${esc(nm(me))}</b>. <button class="plain" data-leave>Not me</button></p>`;
+
+const inJar=n=>S.cukes.filter(c=>c.jar===n);
+
+// ---------- the jars ----------
+const cuke=(x,y,r,c)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-9" y="-27" width="18" height="54" rx="9" fill="${c}" stroke="#14301a" stroke-width="2.5"/><g fill="#14301a" opacity=".55"><circle cx="-3" cy="-14" r="1.6"/><circle cx="4" cy="-3" r="1.6"/><circle cx="-3" cy="9" r="1.6"/><circle cx="3" cy="17" r="1.6"/></g></g>`;
+const SPOT=[[35,94,-7],[60,97,4],[85,94,-5],[46,64,14],[74,62,-12],[60,45,82]];
+function drawJar(kind,count,l1,l2){
+  const ripe=kind==='done', c=ripe?'#8ea324':'#57b840', n=ripe?5:Math.min(count,6);
+  return `<svg viewBox="0 0 120 172" aria-hidden="true"><path d="M26 28h68q14 8 14 24v96q0 18-18 18H30q-18 0-18-18V52q0-16 14-24z" fill="#fff" fill-opacity="${ripe?.35:.5}"/>`+
+  (ripe?'<path d="M15 50q45-9 90 0v98q0 15-15 15H30q-15 0-15-15z" fill="#d6d94a" fill-opacity=".75"/>':'')+
+  SPOT.slice(0,n).map(p=>cuke(...p,c)).join('')+
+  `<path d="M26 28h68q14 8 14 24v96q0 18-18 18H30q-18 0-18-18V52q0-16 14-24z" fill="none" stroke="var(--line)" stroke-width="4"/><path d="M22 58v46" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>`+
+  (ripe?'<rect x="20" y="7" width="80" height="21" rx="5" fill="#d93a22" stroke="#14301a" stroke-width="3.5"/><path d="M34 12v11M47 12v11M60 12v11M73 12v11M86 12v11" stroke="#14301a" stroke-width="2" opacity=".45"/>'
+       :'<ellipse cx="60" cy="27" rx="36" ry="6" fill="none" stroke="var(--line)" stroke-width="4"/>')+
+  `<rect x="21" y="118" width="78" height="38" rx="4" fill="#fffef4" stroke="#14301a" stroke-width="2.5"/><text x="60" y="135" text-anchor="middle" font-family="Bagel Fat One, sans-serif" font-size="16" fill="#14301a">${esc(l1)}</text><text x="60" y="150" text-anchor="middle" font-family="Gothic A1, sans-serif" font-weight="800" font-size="12" fill="#14301a">${esc(l2)}</text></svg>`;
+}
+const kind=n=>n===0||weekOf(n)>=4&&S.won[n]?'done':'open';
+const title=t=>{t=t.split('\n')[0];return t.length>60?t.slice(0,58).trim()+'…':t};
+const short=t=>t.length>11?t.slice(0,9).trim()+'…':t;
+const jarSvg=n=>n===0?drawJar('done',0,'No. 0','Warm-up'):drawJar(kind(n),inJar(n).length,'No. '+n,S.won[n]?short(S.won[n]):MON[n-1].slice(0,3)+' '+YEAR);
+
+function home(){
+  const now=current();
+  $('shelf').innerHTML=Array.from({length:13},(_,n)=>`<button data-jar="${n}" class="${n===now?'now':n>now?'later':''}" aria-label="Jar ${n}, ${n?MON[n-1]+' '+YEAR:'the warm-up jar, finished'}">${n===now?`<span class="tag">${weekOf(n)<0?'Try it now':STEPS[weekOf(n)][0]+' week'}</span>`:''}${jarSvg(n)}</button>`).join('');
+  const left=[...S.cukes.filter(c=>S.won[c.jar]&&S.won[c.jar]!==c.text).map(c=>c.text),'My sister keeps forgetting where her phone is.','Thinking of what to play.'];
+  $('left').innerHTML=left.map(t=>`<li>${esc(t)}</li>`).join('');
+}
+
+// ---------- inside a jar ----------
+const zero=[
+ `<h2>What bugged the first maker</h2><ul class="cukes"><li class="cuke" style="background:#ffe46b;border-color:var(--red)"><strong>I want to go fast, but Dad needs to find a toilet, so we have to slow down.</strong><small>Picked</small></li><li class="cuke"><strong>My sister keeps forgetting where her phone is.</strong><small>Back in the crate</small></li><li class="cuke"><strong>Thinking of what to play.</strong><small>Back in the crate</small></li></ul><h3>Second maker</h3><p>How old are YOU? A just-for-fun game that guesses how old you look.</p><h3>Third maker</h3><p>Rate My Fart. How loud was that one, and what kind was it?</p>`,
+ `<h2>The Toilet Searcher</h2><p>The Toilet Searcher helps people to find the closest toilet quickly. The screens were drawn by hand first.</p><img src="drawing.jpg" width="1100" height="735" alt="Three hand-drawn phone screens: a map with a cheering figure, the road to the toilet, and the figure saying Yes"><h3>Changed before building</h3><p>The “Type location” button was removed, because the website already knows where you are.</p><h3>How old are YOU?</h3><p>You give the website a photo, and it tells you how old you look.</p><img src="drawing2.jpg" width="1100" height="816" alt="Three hand-drawn phone screens: a red PLAY button, a round camera on pink and blue, and the words You look like you are, how old they look, years old"><p style="margin-top:12px"><b>Who would I tell?</b> “Mom.” <b>Would they pay?</b> “They won’t pay because it’s for fun.”</p><h3>Rate My Fart</h3><p>A fart is rated by how loud it is, how long it is, and how many there are.</p><img src="drawing3.jpg" width="1100" height="883" alt="Hand-drawn screens: a smiling fart cloud with a Rate my fart button, a microphone with Start and Stop, and the results Super, Normal, Snake and Train Fart"><h3>Decided before building</h3><ul class="dots"><li>No sound shows “…” and a FART button to try again.</li><li>A tiny sound is a Bird Fart.</li><li>If a fart fits two names, one is picked at random.</li></ul>`,
+ '',
+ `<h2>Fixed in The Toilet Searcher</h2><ul class="dots"><li>The page now says why it can’t find you.</li><li>The car turns and the map follows it, like a car navigation.</li><li>The sea is blue.</li><li>A Send feedback button, and a list of what people said.</li></ul><h3>Still using it?</h3><p>Ask Dad at the end of January.</p><h3>Fixed in Rate My Fart</h3><ul class="dots"><li>A Try again button after every result.</li><li>Hear it again plays the sound back.</li></ul><h3>How old are YOU?</h3><p>Nobody has tasted it yet. Leave the first comment in the Jar step.</p>`];
+const soon=[,
+ ,
+ ['The first versions open right here','Try the others’ work and leave comments: I got stuck when…, I liked…, I wish…'],
+ ['Fix two things, then choose','The “I got stuck” comments become the fix sheet. After the final versions, the family votes for the one we will really use.']];
+
+function room(){
+  const n=jar;
+  live?.remove?.();live=null;
+  $('bigjar').innerHTML=jarSvg(n);
+  $('name').textContent=n===0?'The warm-up jar':S.won[n]&&title(S.won[n])||MON[n-1]+' '+YEAR;
+  $('when').textContent=n===0?'Jar No. 0. Our very first pickles, December 2026.':`Jar No. ${n}. ${STEPS[step][0]} week: ${day(plus(startOf(n),step*7))} to ${day(plus(startOf(n),step*7+6))}`;
+  $('steps').innerHTML=STEPS.map((s,i)=>`<button role="tab" data-step="${i}" aria-selected="${i===step}"><b>${s[0]}</b>${s[1]}</button>`).join('');
+  $('panel').innerHTML=n&&!inside()?door():step===2?jarStep(n):step===1&&n?mixStep(n):n===0?zero[step]:step?`<h2>${soon[step][0]}</h2><p>${soon[step][1]}</p><p class="note">This part isn’t built yet.</p>`:pick(n);
+  shown=step===2?workOf(n,maker):'';if(step===1)showPhotos();
+  if($('live'))showLive($('live'),workOf(n,maker));
+}
+// a work made as an artifact runs right here
+async function showLive(el,url){
+  try{const embed=await window.claude?.use?.('embed');if(!embed||!el.isConnected)return;
+    const v=await embed.render(el,{server:'Artifacts',tool:'render_artifact',input:{slug:url},theme:'light'});
+    if(el.isConnected)live=v;else v?.remove?.()}catch{}
+}
+// ---------- the Mix step: the questions change with what was picked ----------
+// t: a text answer, ways: three ideas and a choice, photo: the drawing
+const FIRST=[
+ {k:'one',q:'Say it in one sentence. What are you making?',h:'Start with “It is a…”'},
+ {k:'who',q:'Who is it for? Choose one real person.',h:'Not “everyone”. Someone you can picture.'},
+ {k:'ways',type:'ways',q:'Think of three different ways to do it.',h:'Silly ones count. Then choose the one you will make.'}];
+const LAST=[
+ {k:'photo',type:'photo',q:'Draw the screens on paper.',h:'First screen, the middle, the end. Write the exact words on every button. Then add a photo.'},
+ {k:'leave',q:'Look at your drawing. Where would someone get stuck or leave?',h:'Say why, and what you changed.'}];
+const KIND={
+ game:['A game',[
+  {k:'loop',q:'What does the player do again and again?',h:'Jump, tap, hide, guess, collect…'},
+  {k:'win',q:'How do you win? How do you lose?'},
+  {k:'hard',q:'What gets harder as you play?'},
+  {k:'again',q:'Why would someone want one more round?'}]],
+ tool:['Something useful',[
+  {k:'first',q:'What do they see first?',h:'They just opened it. What is on the screen?'},
+  {k:'tap',q:'What do they tap, and what happens?'},
+  {k:'worked',q:'How do they know it worked?'},
+  {k:'wrong',q:'What could go wrong? What does it say then?'}]],
+ story:['A story or a film',[
+  {k:'hero',q:'Who is it about, and what do they want?'},
+  {k:'block',q:'What gets in the way?'},
+  {k:'best',q:'What is the funniest or biggest moment?'},
+  {k:'end',q:'How does it end?'}]],
+ other:['Something else',[
+  {k:'do',q:'What do people do with it?'},
+  {k:'inside',q:'What is inside it?',h:'The real words, pictures, sounds or lists.'},
+  {k:'never',q:'What should it never do?'}]]
+};
+const MONTHS={};   // special questions for one month, by jar number: {3:[{k:'x',q:'…'}]}
+const asks=n=>[...FIRST,...(MONTHS[n]||KIND[S.kind[n]][1]),...LAST];
+const planOf=(n,p)=>((S.plans[n]??={})[p]??={a:{},ways:['','',''],pick:-1});
+const planners=n=>here(n).filter(p=>S.roles?.[p]!=='taste');
+const donePlans=n=>S.people.filter(p=>S.plans[n]?.[p]?.done);
+function mixStep(n){
+  if(!S.won[n])return '<h2>First, the family picks one</h2><p>The plan starts after the Friday vote.</p><button class="go" data-step0>Go to Pick</button>';
+  const top=`<h2>${esc(title(S.won[n]))}</h2>`;
+  if(!S.kind[n])return top+`<p>What kind of thing is it? The questions change with your answer.</p><div class="row" style="margin-top:16px">${Object.entries(KIND).map(([k,v])=>`<button class="who" data-kind="${k}">${v[0]}</button>`).join('')}</div>`;
+  const done=donePlans(n);
+  if(S.opened[n])return top+`<p>Same idea, ${done.length} ${done.length===1?'plan':'different plans'}.</p><div class="plans">${done.map(p=>planCard(n,p)).join('')}</div><p class="note" role="status">${esc(note)}</p><textarea id="brief" rows="8" readonly hidden></textarea>`;
+  if(planner){
+    const P=planOf(n,planner), list=asks(n), q=list[at];
+    return `<p><b>${esc(nm(planner))}</b>, question ${at+1} of ${list.length}</p><div class="bar" aria-hidden="true"><i style="width:${(at+1)/list.length*100}%"></i></div><h2 style="margin-top:16px">${q.q}</h2>${q.h?`<p>${q.h}</p>`:''}`+
+     (q.type==='ways'?P.ways.map((w,i)=>`<div class="way"><button class="who" data-way="${i}" aria-pressed="${P.pick===i}" aria-label="Choose idea ${i+1}">${P.pick===i?'This one':'Idea '+(i+1)}</button><textarea data-wayt="${i}" rows="2" maxlength="300" aria-label="Idea ${i+1}">${esc(w)}</textarea></div>`).join('')
+      :q.type==='photo'?`${P.photo?`<img src="${P.photo}" alt="Your drawing">`:''}<label class="plain pick" for="pic">${P.photo?'Change the photo':'Add a photo'}</label><input type="file" id="pic" accept="image/*">`
+      :`<textarea id="ans" data-ans="${q.k}" rows="5" maxlength="800" aria-label="Your answer" style="margin-top:14px">${esc(P.a[q.k])}</textarea>`)+
+     `<p class="note" role="status">${esc(note)}</p><div class="row"><button class="plain" data-prev>Back</button><button class="go" style="margin:0" data-next>${at===list.length-1?'My plan is done':'Next'}</button></div>`;
+  }
+  return top+`<p>Everyone plans alone. Nobody looks until the plans are opened.</p>${ON?`${S.roles?.[me]==='taste'?'':`<button class="go" data-plan="${esc(me)}">${S.plans[n]?.[me]?.done?'Change my plan':'Plan mine'}</button>`}<ul class="dots">${planners(n).map(p=>`<li>${esc(nm(p))}: ${S.plans[n]?.[p]?.done?'in':'not yet'}</li>`).join('')}</ul>`:`<h3>Who is planning?</h3>${S.people.length?`<div class="row">${S.people.map(p=>`<button class="who" data-plan="${esc(p)}">${esc(p)}${S.plans[n]?.[p]?.done?' ✓':''}</button>`).join('')}</div>`:people()}`}
+   <h3>${done.length} ${done.length===1?'plan is':'plans are'} in</h3><button class="go" style="margin-top:0" data-openplans>Open the plans</button><p class="note" role="status">${esc(note)}</p><p>These are the questions for: ${KIND[S.kind[n]][0].toLowerCase()}. <button class="plain" data-rekind>Change the kind</button></p>`;
+}
+const chosenWay=P=>P.ways[P.pick]||'';
+function planCard(n,p){const P=planOf(n,p);
+  return `<article><h3 style="margin-top:0">${esc(nm(p))}</h3>${P.photo?`<img src="${P.photo}" alt="${esc(nm(p))}’s drawing">`:P.hasPhoto?`<img data-photo="${esc(p)}" alt="${esc(nm(p))}’s drawing" hidden>`:''}${asks(n).filter(q=>q.type!=='photo').map(q=>`<p class="qa"><b>${q.q}</b>${esc(q.type==='ways'?chosenWay(P):P.a[q.k])}</p>`).join('')}<button class="plain" data-brief="${esc(p)}">Copy for building</button></article>`}
+function brief(n,p){const P=planOf(n,p);
+  return `I am the parent. My child planned this on paper and I am typing it for them.\n\nThe family picked: ${S.won[n]}\nKind: ${KIND[S.kind[n]][0]}\nMaker: ${nm(p)}\n\n`+asks(n).filter(q=>q.type!=='photo').map(q=>q.type==='ways'?`${q.q}\n${P.ways.map((w,i)=>`${i===P.pick?'* CHOSEN: ':'- '}${w}`).join('\n')}`:`${q.q}\n${P.a[q.k]}`).join('\n\n')+
+  `\n\nI am adding a photo of the hand-drawn screens. Make it as a one-page website. Build only what is written and drawn, and keep the screen layout. If something is missing or unclear, don’t fill it in and don’t suggest an answer. Ask me one question at a time and wait. When it’s done, list everything you decided for us, so we can change it.`}
+function missing(P,q){
+  if(q.type==='photo')return P.photo||P.hasPhoto?'':'Add a photo of your drawing.';
+  if(q.type==='ways')return P.ways.some(w=>!w.trim())?'Fill in all three first.':P.pick<0?'Now choose one of the three.':'';
+  const v=(P.a[q.k]||'').trim();
+  return !v?'Write something first.':q.k==='who'&&/^(every ?(one|body)|people|all|anyone|모두|다|아무나)\.?$/i.test(v)?'That’s a lot of people. Choose just one.':'';
+}
+function addPhoto(f,P){const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const k=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    const old=P.photo;P.photo=c.toDataURL('image/jpeg',.6);P.hasPhoto=true;photos[jar+'|'+me]=P.photo;try{localStorage[KEY]=JSON.stringify(S);note='';send({op:'photo',jar,photo:P.photo})}catch{P.photo=old;note='This device is full. Try a smaller photo.'}room()};
+  im.onerror=()=>{URL.revokeObjectURL(u);note='That photo didn’t open. Try another one.';room()};im.src=u}
+
+// ---------- the Jar step: one button for each maker ----------
+const KINDS=[['stuck','I got stuck when…'],['liked','I liked…'],['wish','I wish…']];
+const ZERO='First maker', ZERO2='Second maker';
+const zeroWork={[ZERO]:['The Toilet Searcher','toilet.html'],[ZERO2]:['How old are YOU?','age.html'],'Third maker':['Rate My Fart','fart.html']};
+const zeroNotes=[['stuck','it only said “Finding where you are” and never moved.'],['stuck','the sea was green, like the land.'],['stuck','there was no button to send the feedback.'],['wish','people could read what others said.']].map(([kind,text])=>({kind,text,by:'Mom',jar:0,for:ZERO})).concat({kind:'stuck',text:'there was no Try again button.',by:'Big sister',jar:0,for:'Third maker'});
+const onClaude=!!window.claude||/claude/i.test(location.hostname);        // other websites can't open inside a page here
+const isFile=u=>/^[\w-]+\.html(\?[\w=&-]*)?$/.test(u), isArt=u=>/^https:\/\/claude\.ai\/(code\/)?artifact\/[\w-]+$/.test(u), isWeb=u=>/^https:\/\/[^\s"'<>]+$/.test(u);
+const makersOf=n=>n===0?Object.keys(zeroWork):planners(n);
+const workOf=(n,p)=>n===0?zeroWork[p][1]:S.works[n]?.[p]||'';
+const notesOf=(n,p)=>[...(n===0?zeroNotes.filter(x=>x.for===p):[]),...S.notes.filter(x=>x.jar===n&&x.for===p)];
+
+const countOf=(n,p)=>{const k=notesOf(n,p).length;return k+(k===1?' comment':' comments')};
+function jarStep(n){
+  const all=makersOf(n);if(!all.includes(maker))maker=all[0]||'';
+  if(!maker)return `<h2>Everyone’s work goes here</h2><p>Add the nicknames of the makers. Each one gets a button.</p><div style="margin-top:14px">${people()}</div>`;
+  const url=workOf(n,maker);
+  return `<h2>${n===0?'Three makers, three pickles':all.length===1?'One pickle, one problem':all.length+' pickles, one problem'}</h2><p>Tap a name to open what they made.</p>
+   <div id="makers">${all.map(p=>`<button data-maker="${esc(p)}" aria-pressed="${p===maker}">${esc(nm(p))}${n===0?`<small>${esc(zeroWork[p][0])}</small>`:''}<small>${workOf(n,p)?countOf(n,p):'Not in yet'}</small></button>`).join('')}</div>`+
+   (url?`${isArt(url)?`<div id="live" title="Made by ${esc(nm(maker))}"><a href="${esc(url)}" target="_blank" rel="noopener">Open ${esc(nm(maker))}’s work</a></div><div class="row" style="margin-top:12px;justify-content:center"><a class="plain" href="${esc(url)}" target="_blank" rel="noopener">Open it on its own page</a>${n?'<button class="plain" data-change>Change the address</button>':''}</div>`:isFile(url)||!onClaude?`<div class="stage${big?' big':''}" id="stage"><iframe title="Made by ${esc(nm(maker))}" src="${esc(url)}" allow="geolocation; camera; microphone; screen-wake-lock; fullscreen"></iframe></div><div class="row" style="margin-top:12px;justify-content:center"><button class="plain" data-big>Make it big</button>${n?'<button class="plain" data-change>Change the address</button>':''}</div>`
+      :`<p class="note">Other websites can’t open inside this practice page. On the real site it opens right here.</p><div class="row" style="margin-top:8px"><a href="${esc(url)}" target="_blank" rel="noopener">Open ${esc(nm(maker))}’s work</a><button class="plain" data-change>Change the address</button></div>`}${n===0?`<p class="note">${maker===ZERO?'Say yes to your location first.':maker===ZERO2?'Say yes to the camera. The photo stays on this phone.':'Say yes to the microphone. The sound stays on this phone.'}</p>`:''}<div id="talk">${talk(n)}</div>`
+   :address(n));
+}
+const address=n=>`<form id="work"><h3>Put ${esc(nm(maker))}’s work in the jar</h3><label for="url">Its web address</label><input type="text" id="url" inputmode="url" autocapitalize="off" placeholder="https://" value="${esc(workOf(n,maker))}"><button class="go">Put it in</button><p class="note" role="status">${esc(note)}</p></form>`;
+function talk(n){
+  const list=notesOf(n,maker), who=ON?(token?[me]:[]):S.people.filter(p=>p!==maker), own=ON&&maker===me;
+  return `<h3>Comments for ${esc(nm(maker))}</h3>${list.length?`<ul class="say">${list.map(x=>`<li class="${x.kind}"><b>${x.kind==='reply'?'Reply':KINDS.find(k=>k[0]===x.kind)[1]}</b>${esc(x.text)} <small>${esc(nm(x.by))}</small></li>`).join('')}</ul>`:'<p>No comments yet.</p>'}`+
+   (who.length?`<form id="talkform">${ON?'<div hidden>':''}<label for="cby">Who is writing?</label><select id="cby">${who.map(p=>`<option value="${esc(p)}"${p===me?' selected':''}>${esc(nm(p))}</option>`).join('')}</select>${ON?'</div>':''}<label for="ckind">Start with</label><select id="ckind">${(own?[['reply','My reply:']]:KINDS).map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('')}</select><label for="ctext">Finish the sentence</label><input type="text" id="ctext" maxlength="200"><button class="go">Add my comment</button><p class="note" role="status">${esc(note)}</p></form>`:`<p class="note">${ON?'Come in through jar No. '+current()+' to write a comment.':'Add nicknames in jar No. 1 to write a comment.'}</p>`);
+}
+const people=()=>ON?youAre():`<div class="row">${S.people.map(p=>`<button class="who" data-me="${esc(p)}" aria-pressed="${p===me}">${esc(p)}</button>`).join('')}<button class="who" data-new>Add a nickname</button></div><div id="newbox" hidden><label for="nick">Your nickname, not your real name</label><input type="text" id="nick" maxlength="14"><button class="go" data-addnick>That’s me</button></div>`;
+const line=c=>`<strong>${esc(c.text)}</strong><small>By ${esc(nm(c.by))}</small>`;
+
+function pick(n){
+  const list=inJar(n), votes=S.votes[n]||{};
+  if(S.won[n])return `<h2>We picked one</h2><p>${esc(S.won[n])}</p><h3>All the cucumbers</h3><ul class="cukes">${list.map(c=>`<li class="cuke"${c.text===S.won[n]?' style="background:#ffe46b;border-color:var(--red)"':''}>${line(c)}</li>`).join('')}</ul>${practice(n)}`;
+  if(voting){
+    const done=Object.keys(votes), mine=list.filter(c=>c.by!==me), max=Math.min(2,mine.length);
+    return `<h2>Which one should we make?</h2><p>Two stickers each. You can’t vote for your own cucumber.</p>${ON?'':'<h3>Who is voting?</h3>'}${people()}`+
+     (!me?'':votes[me]?`<p class="note">${ON?'Your stickers are on.':esc(me)+' has voted. Pass it on.'}</p>`:`<h3>${esc(nm(me))}, choose ${max===1?'one':'two'}</h3><ul class="cukes">${list.map(c=>`<li><button class="cuke" data-stick="${c.id}" aria-pressed="${chosen.includes(c.id)}"${c.by===me?' disabled':''}>${line(c)}</button></li>`).join('')}</ul><button class="go" data-vote>Put my stickers on</button>`)+
+     `<p class="note" role="status">${esc(note)}</p><h3>${done.length} of ${here(n).length} voted</h3><p>Results stay hidden until you open them.</p><div class="row" style="margin-top:12px"><button class="plain" data-open>Open the votes</button><button class="plain" data-collect>Back to collecting</button></div>`;
+  }
+  return `<div class="two"><div><h2>What’s in your head?</h2><p>Something that bugs you, a game you want to play, something silly. Write it your own way. Every idea is a cucumber.</p>${ON?'':'<h3>Who are you?</h3>'}${people()}
+   <form id="add"><label for="text">Your idea</label><textarea id="text" maxlength="600" rows="7">${esc(draft.text)}</textarea><button class="go">I found a cucumber!</button><p class="note" role="status">${esc(note)}</p></form></div>
+   <div><h2>${list.length} in the jar</h2>${list.length?`<ul class="cukes" style="margin-top:12px">${list.map(c=>`<li class="cuke">${line(c)}</li>`).join('')}</ul>`:'<p>Still empty.</p>'}<h3>Friday is voting day</h3><p>${day(plus(startOf(n),6))}. You need at least three cucumbers.</p><button class="go" data-start>Start the vote</button>${practice(n)}</div></div>`;
+}
+const practice=n=>inJar(n).length&&(!ON||weekOf(n)<0)?`<h3>Just practising?</h3><button class="plain" data-empty>Empty this jar</button>`:'';
+
+function tally(n){
+  const pts={},list=inJar(n);Object.values(S.votes[n]||{}).flat().forEach(i=>pts[i]=(pts[i]||0)+1);
+  const top=Math.max(...list.map(c=>pts[c.id]||0));
+  return list.filter(c=>(pts[c.id]||0)===top);
+}
+function go(){big=false;planner='';at=0;$('small')?.remove();const m=/^#jar-(\d+)$/.exec(location.hash);jar=m&&+m[1]<13?+m[1]:null;note='';voting=false;chosen=[];
+  $('home').hidden=jar!==null;$('room').hidden=jar===null;
+  if(jar===null)home();else{step=jar?Math.min(3,Math.max(0,weekOf(jar))):0;room()}scrollTo(0,0)}
+addEventListener('hashchange',go);
+$('shelf').onclick=e=>{const b=e.target.closest('[data-jar]');if(b)location.hash='jar-'+b.dataset.jar};
+$('back').onclick=()=>{location.hash='shelf'};
+$('steps').onclick=e=>{const b=e.target.closest('[data-step]');if(b){step=+b.dataset.step;note='';planner='';room()}};
+$('panel').addEventListener('input',e=>{const t=e.target;if(t.id==='text')draft.text=t.value;else if(t.dataset.ans){planOf(jar,planner).a[t.dataset.ans]=t.value;save()}else if(t.dataset.wayt){planOf(jar,planner).ways[+t.dataset.wayt]=t.value;save()}});
+let sure=false;
+$('panel').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset,n=jar;
+  if('leave'in d){if(box.length&&offline){note='Wait until everything is sent.';return room()}leave();note='';room()}
+  else if('step0'in d){step=0;note='';room()}
+  else if('kind'in d){S.kind[n]=d.kind;note='';save();send({op:'kind',jar:n,kind:d.kind});room()}
+  else if('rekind'in d){delete S.kind[n];note='';save();send({op:'kind',jar:n,kind:''});room()}
+  else if('plan'in d){planner=d.plan;at=0;note='';room()}
+  else if('prev'in d){note='';if(at)at--;else planner='';room()}
+  else if('next'in d){const P=planOf(n,planner),list=asks(n);note=missing(P,list[at]);
+    if(!note){if(at<list.length-1)at++;else{const gap=list.findIndex(q=>missing(P,q));if(gap>=0){at=gap;note=missing(P,list[gap])}else{P.done=true;note=(ON?'Your':nm(planner)+'’s')+' plan is in.';planner=''}}const {photo,...p}=P;send({op:'plan',jar:n,plan:p})}save();room();$('panel').scrollIntoView({block:'nearest'})}
+  else if('way'in d){planOf(n,planner).pick=+d.way;save();room()}
+  else if('openplans'in d){if(!donePlans(n).length)note='No plans yet.';else{S.opened[n]=!ON;note='';save();send({op:'openplans',jar:n})}room()}
+  else if('brief'in d){const t=brief(n,d.brief);const show=()=>{const b=$('brief');b.hidden=false;b.value=t;b.focus();b.select();$('panel').querySelector('.note').textContent='Copy the text in the box below.'};
+    (navigator.clipboard?.writeText(t)??Promise.reject()).then(()=>{b.textContent='Copied. Add the drawing too.'},show)}
+  else if('maker'in d){maker=d.maker;note='';room()}
+  else if('big'in d){big=true;$('stage').classList.add('big');const x=document.createElement('button');x.id='small';x.className='back';x.textContent='Make it small';x.onclick=()=>{big=false;$('stage')?.classList.remove('big');x.remove()};document.body.append(x);x.focus()}
+  else if('change'in d){note='';$('panel').innerHTML=address(n);$('url').focus()}
+  else if('me'in d){me=d.me;chosen=[];note='';room()}
+  else if('new'in d){$('newbox').hidden=false;$('nick').focus()}
+  else if('addnick'in d){const v=$('nick').value.trim();if(v&&!S.people.includes(v))S.people.push(v);if(v){me=v;chosen=[];save();room()}}
+  else if('start'in d){if(inJar(n).length<3)note='Find at least three cucumbers first.';else{voting=true;chosen=[];note=''}room()}
+  else if('collect'in d){voting=false;note='';room()}
+  else if('stick'in d){chosen=chosen.includes(d.stick)?chosen.filter(x=>x!==d.stick):[...chosen,d.stick].slice(-2);room()}
+  else if('vote'in d){const max=Math.min(2,inJar(n).filter(c=>c.by!==me).length);if(chosen.length<max)note='Use both stickers.';else{(S.votes[n]??={})[me]=chosen;send({op:'vote',jar:n,picks:chosen});chosen=[];note='';save()}room()}
+  else if('open'in d&&ON){b.disabled=true;b.textContent='Counting…';(async()=>{try{while(busy||box.length&&!offline)await new Promise(r=>setTimeout(r,200));const x=await call({op:'count',jar:n});note=x.error||(x.tie?'It’s a tie: '+x.tie.join(' / ')+'. Talk it over, then vote again.':'');if(x.ok){S=x.state;save();if(S.won[n])voting=false}}catch{note='No internet. Try again.'}if(jar===n){room();scrollTo(0,0)}})()}
+  else if('open'in d){if(!Object.keys(S.votes[n]||{}).length){note='Nobody has voted yet.';return room()}
+    const w=tally(n);if(w.length>1){note='It’s a tie: '+w.map(c=>c.text).join(' / ')+'. Talk it over, then vote again.';S.votes[n]={}}else{S.won[n]=w[0].text;voting=false;note=''}save();room();scrollTo(0,0)}
+  else if('empty'in d){if(!sure){sure=true;b.textContent='Tap again to empty it';setTimeout(()=>{sure=false},4000);return}
+    sure=false;S.cukes=S.cukes.filter(c=>c.jar!==n);delete S.votes[n];delete S.won[n];delete S.works[n];delete S.plans[n];delete S.kind[n];delete S.opened[n];S.notes=S.notes.filter(x=>x.jar!==n);voting=false;note='';save();send({op:'empty',jar:n});room()}
+};
+$('panel').addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.id==='door'){joining={word:$('jw').value,nick:$('jn').value,pin:$('jp').value,role:$('jr').value};const b=e.target.querySelector('.go');b.disabled=true;b.textContent='Opening…';
+    call({op:'join',...joining,since:jar}).then(x=>{if(x.ok){token=x.token;write(MINE,token);me=token.split('.')[0];S=x.state;save();joining={};note=''}else note=x.error},()=>{note='No internet. Try again.'}).then(()=>room());return}
+  if(e.target.id==='work'){let u=$('url').value.trim();if(u&&!isFile(u)&&!/^https?:/.test(u))u='https://'+u;
+    if(!isFile(u)&&!isWeb(u)){$('work').querySelector('.note').textContent='It should start with https://';return}
+    (S.works[jar]??={})[maker]=u;note='';save();send({op:'work',jar,maker,url:u});return room()}
+  if(e.target.id==='talkform'){const x=$('ctext').value.trim();if(!x){note='Finish the sentence first.';$('talk').innerHTML=talk(jar);return}
+    me=$('cby').value;const c0={id:newId(),jar,for:maker,by:me,kind:$('ckind').value,text:x};S.notes.push(c0);send({op:'note',...c0});note='Added.';save();$('talk').innerHTML=talk(jar);
+    const c=$('makers').querySelector('[aria-pressed=true] small:last-child');c.textContent=countOf(jar,maker);return}
+  const t=$('text').value.trim();
+  if(!me)note='Add your nickname first.';else if(!t)note='Write your idea first.';
+  else{const c={id:newId(),jar,text:t,by:me};S.cukes.push(ON?{...c,id:'x'+c.id}:c);send({op:'cuke',...c});draft={};note='Plop! It’s in the jar.';save()}
+  room()});
+$('panel').addEventListener('change',e=>{if(e.target.id==='pic'&&e.target.files[0])addPhoto(e.target.files[0],planOf(jar,planner))});
+$('panel').addEventListener('keydown',e=>{if(e.target.id==='nick'&&e.key==='Enter'){e.preventDefault();$('panel').querySelector('[data-addnick]').click()}});
+if(ON){flush();setInterval(()=>document.visibilityState==='visible'&&flush(),20000);addEventListener('online',flush);document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&flush())}
+go();
+}</script>
+</body></html>

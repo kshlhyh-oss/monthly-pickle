@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Rate My Fart</title>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--pen:#df432d;--gas:#eef6a6}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--pen);font:400 24px/1.3 "Patrick Hand","Comic Sans MS",system-ui,sans-serif;overflow-x:clip}
+section{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:28px 20px;text-align:center}
+button{font:inherit;font-size:34px;line-height:1.1;color:var(--pen);background:#fff;border:5px solid var(--pen);border-radius:12px;padding:14px 26px;min-width:190px;min-height:64px;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(3px)}button:disabled{opacity:.3;cursor:default}
+button:focus-visible{outline:5px solid #ffd23e;outline-offset:4px}
+svg{display:block;width:min(78vw,400px);height:auto;overflow:visible}
+svg *{vector-effect:non-scaling-stroke}
+.c{fill:var(--gas);stroke:var(--pen);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+.l{fill:none;stroke:var(--pen);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.w{animation:w 1.6s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes w{50%{transform:scale(1.05) rotate(2deg)}}
+h1{margin:0;font-weight:400;font-size:clamp(54px,16vw,100px);line-height:1}
+#mic{width:min(38vw,170px);transform-origin:50% 100%}
+#say{margin:0;min-height:1.3em;max-width:18em}
+#after{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+#dots{font-size:150px;line-height:.6;letter-spacing:.08em;padding-bottom:50px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<!-- the clouds, traced from the drawing -->
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<symbol id="cloud" viewBox="0 0 240 180"><path class="c" d="M14 170 66 118C40 108 40 74 68 68 62 40 96 24 116 44 128 16 166 18 172 46 202 34 228 62 210 88 232 112 206 142 178 130 166 154 132 152 124 134 108 140 98 138 92 132Z"/></symbol>
+<symbol id="flat" viewBox="0 0 240 180"><path class="c" d="M8 146 62 92C74 60 100 66 104 78 112 34 152 36 158 66 184 42 222 60 212 98 206 122 190 132 178 126 166 146 142 146 132 130 118 148 94 148 86 134 66 142 36 146 8 146Z"/></symbol>
+</svg>
+
+<section id="s1">
+  <svg class="w" viewBox="0 0 240 180" role="img" aria-label="A smiling fart cloud"><use href="#cloud"/><path class="l" d="M118 78v18M146 74v18M120 112q14 16 28-2"/></svg>
+  <button id="rate">RATE MY<br>FART</button>
+</section>
+
+<section id="s2" hidden>
+  <svg id="mic" viewBox="0 0 120 240" role="img" aria-label="A microphone"><path class="c" d="M60 8C28 8 24 92 26 124c2 40 20 60 34 60s32-20 34-60C96 92 92 8 60 8Z"/><path class="l" d="M60 184v44M26 230h68M34 60l16 5M58 72l10 1M66 98v3M54 108q-6 12 4 20M82 112l12-1M36 150l14 7M60 156h12"/></svg>
+  <button id="start">Start</button>
+  <button id="stop" disabled>Stop</button>
+  <p id="say" role="status"></p>
+</section>
+
+<section id="s3" hidden aria-live="polite"><h1 id="name"></h1><div id="pic"></div><button id="more" hidden>FART</button><div id="after" hidden><button id="hear">Hear it again</button><button id="again">Try again</button></div></section>
+
+<script>{
+// ---- things that are easy to change ----
+const SUPER = -14, NORMAL = -30;      // loudness lines: closer to 0 is louder
+const SNAKE_SECONDS = 3;              // longer than this is a Snake Fart
+const TRAIN_FARTS = 3;                // this many short ones make a Train Fart
+const SHORT = 0.8;                    // a short one is under this many seconds
+// ----------------------------------------
+const $=i=>document.getElementById(i);
+const use=(id,x,extra='')=>`<g transform="${x}"><use href="#${id}" width="240" height="180"/>${extra}</g>`;
+const svg=(box,label,inner,cls='w')=>`<svg class="${cls}" viewBox="${box}" role="img" aria-label="${label}">${inner}</svg>`;
+const smile='<path class="l" d="M118 78v16M146 74v16M120 110q14 16 28-2"/>';
+const WHAT={
+ super:['Super Fart',svg('0 0 240 180','A fart cloud in sunglasses',use('cloud','')+'<path d="M92 72h42q2 26-20 26T92 72Zm56-4h42q0 26-20 26t-22-26Z" fill="#df432d"/><path class="l" d="M84 72 198 66M118 116q22 14 40-4"/>')],
+ normal:['Normal Fart',svg('0 0 240 180','A fart cloud with sleepy eyes',use('flat','')+'<path class="l" d="M98 100q8-9 14 0t14 0M150 92q8-9 14 0t14 0"/>')],
+ bird:['Bird Fart',svg('0 0 240 180','A tiny fart cloud',use('cloud','translate(84 60) scale(.3)','<path class="l" d="M118 74v14M150 70v14M122 108q12 12 24-2" stroke-width="4"/>'))],
+ snake:['Snake Fart',svg('0 0 400 150','A long wavy fart cloud','<path class="c" d="M8 132 62 78C92 40 126 92 160 66 200 30 232 82 268 54 306 22 392 18 390 58 388 96 330 84 300 100 262 122 236 90 200 112 168 134 138 104 108 124 74 138 40 134 8 132Z"/><path class="l" d="M334 46v13M358 44v13M336 72q12 10 24-2"/>')],
+ train:['Train Fart',svg('0 0 420 130','Three fart clouds in a row',use('cloud','translate(0 14) scale(.56)')+use('cloud','translate(142 6) scale(.56)')+use('cloud','translate(284 0) scale(.56)',smile))]
+};
+let stream=null,rec=null,sound=null,player=null,from=0,ctx=null,timer=0,heard=[],t0=0;
+const show=id=>{for(const s of document.querySelectorAll('section'))s.hidden=s.id!==id;scrollTo(0,0)};
+const keep=v=>{try{v?sessionStorage.setItem('mic','1'):sessionStorage.removeItem('mic')}catch{}};
+const asked=()=>{try{return sessionStorage.getItem('mic')}catch{return null}};
+function close(){clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;ctx?.close().catch(()=>{});ctx=null;$('mic').style.transform='';$('start').disabled=false;$('stop').disabled=true}
+function micScreen(){hush();sound=null;close();$('say').textContent='';show('s2')}
+
+$('rate').onclick=micScreen;$('more').onclick=micScreen;$('again').onclick=micScreen;
+// the recording lives in this page only, until Try again or until the page is closed
+function hush(){try{player?.src.stop()}catch{}player?.out.close().catch(()=>{});player=null}
+$('hear').onclick=()=>{
+  if(!sound)return;hush();
+  const out=new (window.AudioContext||window.webkitAudioContext)(),src=out.createBufferSource(),vol=out.createGain();out.resume();
+  let top=0;for(const v of sound.getChannelData(0))top=Math.max(top,Math.abs(v));
+  vol.gain.value=Math.min(6,.9/(top||1));                // quiet ones get turned up a little
+  src.buffer=sound;src.connect(vol).connect(out.destination);src.start(0,Math.min(from,sound.duration));player={src,out};
+  const c=$('pic').firstElementChild;c?.animate?.([{transform:'none'},{transform:'scale(1.12) rotate(-4deg)'},{transform:'none'}],{duration:350,iterations:Math.max(2,Math.round((sound.duration-from)/.35))});
+};
+$('start').onclick=async()=>{
+  $('start').disabled=true;$('say').textContent='';keep(true);
+  try{
+    ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  }catch(e){close();$('say').textContent=e?.name==='NotFoundError'?'I can’t find a microphone.':'I can’t hear anything yet. Allow the microphone, or open this page in Safari or Chrome.';return}
+  keep(false);
+  const ear=ctx.createAnalyser();ear.fftSize=1024;ctx.createMediaStreamSource(stream).connect(ear);
+  const w=new Float32Array(1024);heard=[];t0=performance.now();$('stop').disabled=false;$('stop').focus();
+  const bits=[];rec=null;
+  try{rec=new MediaRecorder(stream);rec.ondataavailable=e=>e.data.size&&bits.push(e.data);rec.bits=bits;rec.start()}catch{rec=null}
+  timer=setInterval(()=>{                       // how loud it is right now
+    ear.getFloatTimeDomainData(w);let s=0;for(const v of w)s+=v*v;
+    const db=20*Math.log10(Math.sqrt(s/w.length)+1e-6),t=(performance.now()-t0)/1000;
+    heard.push([t,db]);$('mic').style.transform=`scale(${1+Math.max(0,db+50)/110})`;
+    if(t>30)finish();
+  },20);
+};
+$('stop').onclick=finish;
+
+function judge(h){
+  const end=h.at(-1)?.[0]||0;h=h.filter(([t])=>t>.25&&t<end-.15);       // skip the taps on the buttons
+  if(!h.length)return 'none';
+  const quiet=h.map(x=>x[1]).sort((a,b)=>a-b)[Math.floor(h.length*.15)];
+  const line=Math.min(-38,Math.max(-56,quiet+10));                       // above this it counts as a sound
+  const farts=[];
+  for(const [t,db] of h)if(db>line){const f=farts.at(-1);if(f&&t-f.to<.13){f.to=t;f.top.push(db)}else farts.push({from:t,to:t,top:[db]})}
+  const real=farts.filter(f=>f.top.length>=2);
+  if(!real.length)return 'none';
+  from=Math.max(0,real[0].from-.15);                                    // play it back from here
+  const loud=Math.max(...real.map(f=>f.top.sort((a,b)=>b-a)[Math.floor(f.top.length*.1)]));
+  const fits=[];
+  if(real.some(f=>f.to-f.from>SNAKE_SECONDS))fits.push('snake');
+  if(real.filter(f=>f.to-f.from<SHORT).length>=TRAIN_FARTS)fits.push('train');
+  if(loud>SUPER)fits.push('super');
+  if(fits.length)return fits[Math.floor(Math.random()*fits.length)];     // two names fit: pick one at random
+  return loud>NORMAL?'normal':'bird';
+}
+async function finish(){
+  if(!stream)return;clearInterval(timer);$('stop').disabled=true;
+  const r=judge(heard);let mine=null;
+  if(rec&&r!=='none')try{
+    await new Promise(ok=>{rec.onstop=ok;rec.stop();setTimeout(ok,1500)});
+    mine=await ctx.decodeAudioData(await new Blob(rec.bits,{type:rec.mimeType}).arrayBuffer());
+  }catch{}
+  rec=null;close();sound=mine;
+  const none=r==='none';$('name').hidden=none;$('more').hidden=!none;$('after').hidden=none;$('hear').hidden=!mine;
+  if(none)$('pic').innerHTML='<div id="dots" role="img" aria-label="Dot dot dot">…</div>';
+  else{$('name').textContent=WHAT[r][0];$('pic').innerHTML=WHAT[r][1]}
+  show('s3');
+}
+if(asked()){keep(false);micScreen()}            // saying yes to the microphone can reload the page
+}</script>
+</body></html>
