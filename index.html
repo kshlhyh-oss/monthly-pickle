@@ -83,9 +83,14 @@ a.plain{display:inline-flex;align-items:center;text-decoration:none;color:inheri
 .pick{display:inline-flex!important;align-items:center;margin-top:14px!important}#pic{position:absolute;opacity:0;width:1px;height:1px}#pic:focus-visible+*{outline:4px solid var(--red)}
 .plans{display:grid;gap:16px;margin-top:16px}@media(min-width:820px){.plans{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
 .plans article{border:3px solid var(--line);border-radius:16px;padding:16px}.qa{margin:14px 0;white-space:pre-line;overflow-wrap:anywhere}.qa b{display:block;font-size:15px}
-.poll{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:16px}.poll div{display:flex;justify-content:space-between;gap:14px;font-size:18px;line-height:1.3}.poll strong{font-weight:600;white-space:pre-line;overflow-wrap:anywhere;min-width:0}.poll b{font-size:22px}.poll .bar{display:block;height:16px;margin:6px 0 4px}.poll .best i{background:var(--red)}.poll small{font-size:14px}
+.poll{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:16px}.poll div{display:flex;justify-content:space-between;gap:14px;font-size:18px;line-height:1.3}.poll div .plain{flex:none;align-self:flex-start}.poll strong{font-weight:600;white-space:pre-line;overflow-wrap:anywhere;min-width:0}.poll b{font-size:22px}.poll .bar{display:block;height:16px;margin:6px 0 4px}.poll .best i{background:var(--red)}.poll small{font-size:14px}
 .say{list-style:none;margin:0;padding:0;display:grid;gap:10px}.say li{border:3px solid var(--line);border-radius:16px;padding:10px 14px;overflow-wrap:anywhere}.say b{display:block;font-size:14px}.say small{font-size:14px}
 .stuck{background:light-dark(#ffd9cf,#5e2a1f)}.liked{background:light-dark(#fff0a8,#4c4413)}.wish{background:light-dark(#d9efff,#1c3f52)}
+#panel h4{font:800 16px/1.35 "Gothic A1",sans-serif;margin:16px 0 4px}#panel h3.big{font-size:28px;margin-top:0}
+.sheet{border:3px solid var(--line);border-radius:16px;padding:16px;overflow-wrap:anywhere;margin-top:16px}.plans .sheet{margin-top:0}#panel .sheet h3:first-child{margin-top:0}.sheet ol{margin:0;padding-left:26px}.sheet li{margin:6px 0;white-space:pre-line}.final{border-color:var(--red)}
+.path{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px;padding:0;counter-reset:p}.path li{counter-increment:p;border-radius:20px;padding:5px 13px;font-size:15px;background:var(--wall);opacity:.6}.path li:before{content:counter(p) ". "}.path [aria-current]{opacity:1;font-weight:800}
+#paper{display:none}
+@media print{@page{margin:14mm}:root{color-scheme:light}html,body{background:#fff!important;color:#000!important}body>*:not(#paper){display:none!important}#paper{display:block!important;font:11pt/1.4 "Gothic A1",sans-serif}#paper h1{font-size:20pt}#paper h2,#paper h3{font-size:14pt;margin:4pt 0}#paper h4{font-size:11.5pt;margin:9pt 0 2pt;break-after:avoid}#paper p,#paper ol{margin:0}#paper ol{padding-left:18pt}#paper li{margin:2pt 0;white-space:pre-line;break-inside:avoid}#paper img{max-width:100%;max-height:90mm;display:block;margin-top:6pt}}
 #panel ul.dots{padding-left:20px;margin:8px 0}#panel ul.dots li{margin:7px 0}
 </style>
 <div class="row"><button class="back" id="back">Back to the shelf</button><button class="back" data-login id="log2" hidden>Log in</button></div>
@@ -95,13 +100,14 @@ a.plain{display:inline-flex;align-items:center;text-decoration:none;color:inheri
 <p id="net" class="note" role="status" hidden>No internet. What you wrote is safe here and will be sent soon.</p>
 </div>
 
+<div id="paper"></div>
 <script>{
 const $=i=>document.getElementById(i), esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const YEAR=2027, KEY='monthly-pickle-v1', MON='January February March April May June July August September October November December'.split(' ');
 const SHARED_URL='https://script.google.com/macros/s/AKfycbwpT2MpZhMeOsEOwpJhIXEZ5BUf5enWZPQ7rJTTN6nUbUdUyptFOUlRLWIOcgzkiHfI/exec';     // web address of the family notebook. Empty: this device only
 const KEEPER='monthlypickle@gmail.com';         // email of the jar keeper, shown to visitors on the locked jars
 const STEPS=[['Pick','the idea'],['Mix','the plan'],['Jar','make and try'],['Taste','fix and choose']];
-let S={people:[],cukes:[],votes:{},won:{},works:{},notes:[],kind:{},plans:{},opened:{}}; try{S={...S,...JSON.parse(localStorage[KEY]||'{}')}}catch{}
+let S={people:[],cukes:[],votes:{},won:{},works:{},notes:[],kind:{},plans:{},opened:{},final:{}}; try{S={...S,...JSON.parse(localStorage[KEY]||'{}')}}catch{}
 const save=()=>{try{localStorage[KEY]=JSON.stringify(S)}catch{}};
 let jar=null, step=0, me=S.people[0]||'', voting=false, chosen=[], note='', draft={}, maker='', big=false, live=null, shown='', planner='', at=0;
 
@@ -119,13 +125,13 @@ const read=(k,or)=>{try{return JSON.parse(localStorage[k])??or}catch{return or}}
 let token=ON?read(MINE,''):'', box=ON?read(BOX,[]):[], busy=false, offline=false, joining={}, asking=false;
 const inside=()=>!ON||!!token;
 if(ON)me=token.split?.('.')[0]||'';
-const nm=p=>S.names?.[p]||p;
+const nm=p=>p==='all'?'All of us':S.names?.[p]||p;
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const here=n=>S.people.filter(p=>(S.since?.[p]||1)<=n);                 // who had joined by that month
 async function call(q){
   const r=await fetch(SHARED_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...q,token}),signal:AbortSignal.timeout?.(30000)});
   const x=await r.json();if(x.out&&token){leave();setTimeout(()=>{refresh();flush()})}return x}
-function leave(){token='';me='';box=[];write(MINE,'');write(BOX,[]);S={...S,people:[],names:{},cukes:[],votes:{},won:{},works:{},notes:[],kind:{},plans:{},opened:{}};save()}
+function leave(){token='';me='';box=[];write(MINE,'');write(BOX,[]);S={...S,people:[],names:{},cukes:[],votes:{},won:{},works:{},notes:[],kind:{},plans:{},opened:{},final:{},tie:{},tally:{}};save()}
 // send in order; keep what could not be sent and try again
 function send(q){if(!ON)return;box.push(q);write(BOX,box);flush()}
 async function flush(){
@@ -141,11 +147,12 @@ function take(st){
   S=st;save();if(/^Only \d/.test(note))note='';if(JSON.stringify(S)!==was)refresh()}
 function refresh(){
   if(jar===null)return home();
-  const f=document.activeElement;if(planner||draft.text||draft.title||f&&/^(TEXTAREA|INPUT|SELECT)$/.test(f.tagName))return;
+  const f=document.activeElement;if(planner||fin||draft.text||draft.title||f&&/^(TEXTAREA|INPUT|SELECT)$/.test(f.tagName))return;
   if(step===2&&$('talk')&&(workOf(jar,maker)===shown)){$('talk').innerHTML=talk(jar);$('makers').innerHTML=makerButtons(jar,makersOf(jar));return}
   const y=scrollY;room();scrollTo(0,y)}
 function tellOffline(){$('net').hidden=!(offline&&box.length);}
 const photos={};
+
 async function showPhotos(){for(const im of document.querySelectorAll('img[data-photo]')){const p=im.dataset.photo,k=jar+'|'+p;
   if(!photos[k])try{photos[k]=(await call({op:'getphoto',jar,who:p})).photo}catch{}
   if(photos[k]){im.src=photos[k];im.hidden=false}}}
@@ -171,13 +178,15 @@ function drawJar(kind,count,l1,l2){
 }
 const kind=n=>n===0||weekOf(n)>=4&&S.won[n]?'done':'open';
 const title=t=>{t=t.split('\n')[0];return t.length>60?t.slice(0,58).trim()+'…':t};
-const short=t=>t.length>11?t.slice(0,9).trim()+'…':t;
+// the paper label is narrow, and a Korean letter is as wide as two English ones
+const wide=c=>/[\u1100-\uffdc]/.test(c)?1.75:1;
+const short=t=>{let w=0,o='';for(const c of t){w+=wide(c);if(w>11)return o.slice(0,-1).trim()+'…';o+=c}return o};
 const jarSvg=n=>n===0?drawJar('done',0,'No. 0','Warm-up'):drawJar(kind(n),inJar(n).length,'No. '+n,S.won[n]?short(title(S.won[n])):MON[n-1].slice(0,3)+' '+YEAR);
 
 function home(){
   $('who').innerHTML=!ON?'':token?`<span>You are <b>${esc(nm(me))}</b>.</span><button class="plain" data-out>Log out</button>`:'<button class="plain" data-login>Log in</button>';
   const now=current();
-  $('shelf').innerHTML=Array.from({length:13},(_,n)=>`<button data-jar="${n}" class="${n===now?'now':n>now?'later':''}" aria-label="Jar ${n}, ${n?MON[n-1]+' '+YEAR:'the warm-up jar, finished'}">${n===now?`<span class="tag">${weekOf(n)<0?'Try it now':STEPS[weekOf(n)][0]+' week'}</span>`:''}${jarSvg(n)}</button>`).join('');
+  $('shelf').innerHTML=Array.from({length:13},(_,n)=>`<button data-jar="${n}" class="${n===now?'now':n>now?'later':''}" aria-label="Jar ${n}, ${n?MON[n-1]+' '+YEAR:'the warm-up jar, finished'}">${n===now?`<span class="tag">${TEAM[n]&&S.won[n]?TEAM[n].tag():weekOf(n)<0?'Try it now':STEPS[weekOf(n)][0]+' week'}</span>`:''}${jarSvg(n)}</button>`).join('');
   const left=[...S.cukes.filter(c=>S.won[c.jar]&&S.won[c.jar]!==c.text).map(c=>c.text),'My sister keeps forgetting where her phone is.','Thinking of what to play.'];
   $('left').innerHTML=left.map(t=>`<li>${esc(title(t))}</li>`).join('');
 }
@@ -200,7 +209,7 @@ function room(){
   if(asking){$('panel').innerHTML=door();return}
   $('bigjar').innerHTML=jarSvg(n);
   $('name').textContent=n===0?'The warm-up jar':S.won[n]&&title(S.won[n])||MON[n-1]+' '+YEAR;
-  $('when').textContent=n===0?'Jar No. 0. Our very first pickles, December 2026.':`Jar No. ${n}. ${STEPS[step][0]} week: ${day(plus(startOf(n),step*7))} to ${day(plus(startOf(n),step*7+6))}`;
+  $('when').textContent=n===0?'Jar No. 0. Our very first pickles, December 2026.':TEAM[n]?`Jar No. ${n}. ${TEAM[n].when[step]}`:`Jar No. ${n}. ${STEPS[step][0]} week: ${day(plus(startOf(n),step*7))} to ${day(plus(startOf(n),step*7+6))}`;
   $('steps').innerHTML=STEPS.map((s,i)=>`<button role="tab" data-step="${i}" aria-selected="${i===step}"><b>${s[0]}</b>${s[1]}</button>`).join('');
   $('panel').innerHTML=n>1&&!inside()?locked():step===2?jarStep(n):step===1&&n?mixStep(n):n===0?zero[step]:step?`<h2>${soon[step][0]}</h2><p>${soon[step][1]}</p><p class="note">This part isn’t built yet.</p>`:pick(n);
   shown=step===2?workOf(n,maker):'';if(step===1)showPhotos();
@@ -242,36 +251,94 @@ const KIND={
   {k:'inside',q:'What is inside it?',h:'The real words, pictures, sounds or lists.'},
   {k:'never',q:'What should it never do?'}]]
 };
-const MONTHS={};   // special questions for one month, by jar number: {3:[{k:'x',q:'…'}]}
-const asks=n=>[...FIRST,...(MONTHS[n]||KIND[S.kind[n]][1]),...LAST];
+// questions made for one month's idea, by jar number: {2:[{k:'x',q:'…',h:'…'}]}. A month without its own uses the kinds above
+const MONTHS={};
+// a month when everybody fills in a sheet, and then the whole family makes one thing together
+const TEAM={1:{
+ tag:()=>today<=new Date(2027,0,1)?'Museum 1 Jan':'Taste it',
+ when:['Picked on Sun 27 Dec','Sheets and the final plan by Mon 28 Dec','Ready to try by Wed 30 Dec','At the museum on Fri 1 Jan. Then fix and choose'],
+ goal:'We use it at the museum on Fri 1 Jan 2027.',
+ asks:[
+  {k:'boring',q:'What makes a museum boring for you?',h:'Think of the last time. What were you doing when it got boring?'},
+  {k:'found',q:'Look at the museum’s website. What could we use for missions?',h:'Write down the art, rooms, artists and strange facts you find. Write where you found each one.',link:['Open the museum’s website','https://guggenheimabudhabi.ae/en']},
+  {k:'m',type:'list',n:10,q:'Now make 10 missions from what you found.',h:'Explain each one so well that someone else could do it. Where do you go, what do you do, and how do you get the stamp?',one:'Mission',s:'The missions'},
+  {k:'look',type:'choice',of:['A map','A list','Stamp cards','My own way'],q:'How will the missions look on the screen?',h:'Choose one, then explain it. You can draw it on paper and add a photo.'},
+  {k:'prize',q:'What happens when you have all the stamps? What is the prize?'}]
+}};
+const asks=n=>TEAM[n]?TEAM[n].asks:[...FIRST,...(MONTHS[n]||KIND[S.kind[n]][1]),...LAST];
 const planOf=(n,p)=>((S.plans[n]??={})[p]??={a:{},ways:['','',''],pick:-1});
 const planners=n=>!ON?here(n):S.people.filter(p=>S.plans[n]?.[p]?.done||S.works[n]?.[p]);   // whoever planned or made something
+const ANSWER=3000, many=q=>Array.from({length:q.n},(_,i)=>q.k+(i+1));
 const donePlans=n=>S.people.filter(p=>S.plans[n]?.[p]?.done);
 function mixStep(n){
   if(!S.won[n])return '<h2>First, the family picks one</h2><p>The plan starts after the Friday vote.</p><button class="go" data-step0>Go to Pick</button>';
   const top=`<h2>${esc(title(S.won[n]))}</h2>${rest(S.won[n])?`<p class="more" style="margin-bottom:12px">${esc(rest(S.won[n]))}</p>`:''}`;
-  if(!S.kind[n]&&!inside())return top+'<p>Next, the family chooses what kind of thing it is.</p>';
-  if(!S.kind[n])return top+`<p>What kind of thing is it? The questions change with your answer.</p><div class="row" style="margin-top:16px">${Object.entries(KIND).map(([k,v])=>`<button class="who" data-kind="${k}">${v[0]}</button>`).join('')}</div>`;
+  if(!TEAM[n]&&!MONTHS[n]&&!S.kind[n]&&!inside())return top+'<p>Next, the family chooses what kind of thing it is.</p>';
+  if(!TEAM[n]&&!MONTHS[n]&&!S.kind[n])return top+`<p>What kind of thing is it? The questions change with your answer.</p><div class="row" style="margin-top:16px">${Object.entries(KIND).map(([k,v])=>`<button class="who" data-kind="${k}">${v[0]}</button>`).join('')}</div>`;
   const done=donePlans(n);
+  if(TEAM[n]&&!planner)return teamMix(n,top,done);
   if(S.opened[n])return top+`<p>Same idea, ${done.length} ${done.length===1?'plan':'different plans'}.</p><div class="plans">${done.map(p=>planCard(n,p)).join('')}</div><p class="note" role="status">${esc(note)}</p><textarea id="brief" rows="8" readonly hidden></textarea>`;
   if(planner){
     const P=planOf(n,planner), list=asks(n), q=list[at];
-    return `<p><b>${esc(nm(planner))}</b>, question ${at+1} of ${list.length}</p><div class="bar" aria-hidden="true"><i style="width:${(at+1)/list.length*100}%"></i></div><h2 style="margin-top:16px">${q.q}</h2>${q.h?`<p>${q.h}</p>`:''}`+
-     (q.type==='ways'?P.ways.map((w,i)=>`<div class="way"><button class="who" data-way="${i}" aria-pressed="${P.pick===i}" aria-label="Choose idea ${i+1}">${P.pick===i?'This one':'Idea '+(i+1)}</button><textarea data-wayt="${i}" rows="2" maxlength="300" aria-label="Idea ${i+1}">${esc(w)}</textarea></div>`).join('')
-      :q.type==='photo'?`${P.photo?`<img src="${P.photo}" alt="Your drawing">`:''}<label class="plain pick" for="pic">${P.photo?'Change the photo':'Add a photo'}</label><input type="file" id="pic" accept="image/*">`
-      :`<textarea id="ans" data-ans="${q.k}" rows="5" maxlength="800" aria-label="Your answer" style="margin-top:14px">${esc(P.a[q.k])}</textarea>`)+
-     `<p class="note" role="status">${esc(note)}</p><div class="row"><button class="plain" data-prev>Back</button><button class="go" style="margin:0" data-next>${at===list.length-1?'My plan is done':'Next'}</button></div>`;
+    return `<p><b>${esc(nm(planner))}</b>, question ${at+1} of ${list.length}</p><div class="bar" aria-hidden="true"><i style="width:${(at+1)/list.length*100}%"></i></div><h2 style="margin-top:16px">${q.q}</h2>${q.h?`<p>${q.h}</p>`:''}${q.link?`<p style="margin-top:12px"><a class="plain" href="${q.link[1]}" target="_blank" rel="noopener">${q.link[0]}</a></p>`:''}`+
+     (q.type==='list'?listBoxes(q,P.a,'ans'):q.type==='choice'?choiceBox(q,P.a,'ans')+photoBox(P):q.type==='ways'?P.ways.map((w,i)=>`<div class="way"><button class="who" data-way="${i}" aria-pressed="${P.pick===i}" aria-label="Choose idea ${i+1}">${P.pick===i?'This one':'Idea '+(i+1)}</button><textarea data-wayt="${i}" rows="2" maxlength="300" aria-label="Idea ${i+1}">${esc(w)}</textarea></div>`).join('')
+      :q.type==='photo'?photoBox(P)
+      :`<textarea id="ans" data-ans="${q.k}" rows="${TEAM[n]?8:5}" maxlength="${TEAM[n]?ANSWER:800}" aria-label="Your answer" style="margin-top:14px">${esc(P.a[q.k])}</textarea>`)+
+     `<p class="note" role="status">${esc(note)}</p><div class="row"><button class="plain" data-prev>Back</button><button class="go" style="margin:0" data-next>${at===list.length-1?TEAM[n]?'My sheet is done':'My plan is done':'Next'}</button></div>`;
   }
   return top+`<p>Everyone plans alone. Nobody looks until the plans are opened.</p>${ON?`${!inside()?'':`<button class="go" data-plan="${esc(me)}">${S.plans[n]?.[me]?.done?'Change my plan':'Plan mine'}</button>`}<ul class="dots">${donePlans(n).map(p=>`<li>${esc(nm(p))}’s plan is in</li>`).join('')}</ul>`:`<h3>Who is planning?</h3>${S.people.length?`<div class="row">${S.people.map(p=>`<button class="who" data-plan="${esc(p)}">${esc(p)}${S.plans[n]?.[p]?.done?' ✓':''}</button>`).join('')}</div>`:people()}`}
-   <h3>${done.length} ${done.length===1?'plan is':'plans are'} in</h3>${inside()?'<button class="go" style="margin-top:0" data-openplans>Open the plans</button>':''}<p class="note" role="status">${esc(note)}</p><p>These are the questions for: ${KIND[S.kind[n]][0].toLowerCase()}. ${inside()?'<button class="plain" data-rekind>Change the kind</button>':''}</p>`;
+   <h3>${done.length} ${done.length===1?'plan is':'plans are'} in</h3>${inside()?'<button class="go" style="margin-top:0" data-openplans>Open the plans</button>':''}<p class="note" role="status">${esc(note)}</p>${MONTHS[n]?`<p>${asks(n).length} questions, made for this month’s idea.</p>`:`<p>These are the questions for: ${KIND[S.kind[n]][0].toLowerCase()}. ${inside()?'<button class="plain" data-rekind>Change the kind</button>':''}</p>`}`;
 }
+const photoBox=P=>`${P.photo?`<img src="${P.photo}" alt="Your drawing">`:''}<label class="plain pick" for="pic">${P.photo?'Change the photo':'Add a photo'}</label><input type="file" id="pic" accept="image/*">`;
+const listBoxes=(q,a,to)=>many(q).map((k,i)=>`<label for="${to+k}">${q.one} ${i+1}</label><textarea id="${to+k}" data-${to}="${k}" rows="3" maxlength="1000">${esc(a[k])}</textarea>`).join('');
+const choiceBox=(q,a,to)=>`<div class="row" style="margin-top:14px">${q.of.map(o=>`<button type="button" class="who" data-look="${o}" data-to="${to}" aria-pressed="${a[q.k]===o}">${o}</button>`).join('')}</div><label for="${to}more">How does it work?</label><textarea id="${to}more" data-${to}="${q.k}more" rows="5" maxlength="${ANSWER}">${esc(a[q.k+'more'])}</textarea>`;
+// one page with every answer, for reading and for printing
+const sheet=(n,a,pic='')=>asks(n).map(q=>{
+  const t=q.type==='list'?`<ol>${many(q).filter(k=>(a[k]||'').trim()).map(k=>`<li>${esc(a[k].trim())}</li>`).join('')}</ol>`:q.type==='choice'?`<p class="more"><b>${esc(a[q.k])}</b>${a[q.k+'more']?'\n'+esc(a[q.k+'more']):''}</p>${pic}`:`<p class="more">${esc(a[q.k])}</p>`;
+  return a[q.k]||q.type==='list'?`<h4>${q.s||q.q}</h4>${t}`:''}).join('');
+const drawing=(n,p)=>{const P=planOf(n,p);return P.photo?`<img src="${P.photo}" alt="${esc(nm(p))}’s drawing">`:P.hasPhoto?`<img data-photo="${esc(p)}" alt="${esc(nm(p))}’s drawing" hidden>`:''};
+const finalHTML=n=>{const f=S.final[n].a;return `<h3 class="big">${esc(f.name)}</h3><p>${TEAM[n].goal}</p>${sheet(n,f)}${f.extra?`<h4>Anything else?</h4><p class="more">${esc(f.extra)}</p>`:''}`};
+let fin=null;                                  // the final plan while someone is typing it
+const FKEY=n=>'monthly-pickle-final-'+n;
+function teamMix(n,top,done){
+  const f=S.final?.[n], say=`<p class="note" role="status">${esc(note)}</p>`, where=f?3:S.opened[n]?2:1;
+  const path=`<ol class="path">${['Your own sheet','Read them all','One final plan'].map((t,i)=>`<li${i+1===where?' aria-current="step"':''}>${t}</li>`).join('')}</ol>`;
+  if(fin)return finalForm(n,done)+say;
+  if(!S.opened[n]){
+    const mine=S.plans[n]?.[me]?.done, left=here(n).filter(p=>!done.includes(p));
+    return top+path+(!inside()?'':mine?`<article class="sheet"><h3>${esc(nm(me))}’s sheet</h3>${sheet(n,planOf(n,me).a,drawing(n,me))}</article><div class="row" style="margin-top:14px"><button class="go" style="margin:0" data-print="${esc(me)}">Print</button><button class="plain" data-plan="${esc(me)}">Change my sheet</button></div>`
+      :`<p>Fill in your own sheet first. It has ${asks(n).length} pages. Nobody sees it until the sheets are opened.</p><button class="go" data-plan="${esc(me)}">${S.plans[n]?.[me]?'Go on with my sheet':'Start my sheet'}</button>`)+
+      `<h3>${done.length} of ${here(n).length} sheets are in</h3>${left.length?`<p>Still writing: ${left.map(p=>esc(nm(p))).join(', ')}</p>`:''}${inside()&&done.length?'<button class="plain" style="margin-top:14px" data-openplans>Open all the sheets</button>':''}${say}`;
+  }
+  return top+path+(f?`<article class="sheet final">${finalHTML(n)}</article><div class="row" style="margin-top:14px"><button class="go" style="margin:0" data-print="final">Print</button>${inside()?'<button class="plain" data-brieffinal>Copy for Claude</button><button class="plain" data-fin>Change the final plan</button>':''}</div>`
+     :`<p>Read every sheet together. Then choose the best parts and write one final plan.</p>${inside()?'<button class="go" data-fin>Write the final plan</button>':''}`)+
+    say+`<textarea id="brief" rows="8" readonly hidden></textarea><h3>Everyone’s sheets</h3><div class="plans">${done.map(p=>`<article class="sheet"><h3>${esc(nm(p))}</h3>${sheet(n,planOf(n,p).a,drawing(n,p))}<button class="plain" data-print="${esc(p)}" style="margin-top:12px">Print</button></article>`).join('')}</div>`;
+}
+function finalForm(n,done){
+  const a=fin.a, q=asks(n), list=q.find(x=>x.type==='list'), have=many(list).map(k=>(a[k]||'').trim());
+  const all=done.flatMap(p=>many(list).filter(k=>(planOf(n,p).a[k]||'').trim()).map(k=>({p,k,t:planOf(n,p).a[k].trim()})));
+  return `<h2>Our final plan</h2><p>One person types, everyone decides.</p><form id="final"><label for="fname">What is it called?</label><input type="text" id="fname" data-fin2="name" maxlength="60" autocomplete="off" value="${esc(a.name)}">
+   <h3>Everyone’s missions</h3><p>Tap Add to put one in the final plan. You can still change the words.</p><ul class="poll">${all.map(m=>`<li><div><span class="more">${esc(m.t)}</span>${have.includes(m.t)?'<b style="font-size:16px">Added</b>':`<button type="button" class="plain" data-add="${esc(m.p+'|'+m.k)}">Add</button>`}</div><small>By ${esc(nm(m.p))}</small></li>`).join('')}</ul>
+   <h3>The final missions</h3>${listBoxes(list,a,'fin2')}`+q.filter(x=>x!==list&&x.k!=='boring'&&x.k!=='found').map(x=>`<h3>${x.q}</h3>`+(x.type==='choice'?choiceBox(x,a,'fin2'):`<textarea data-fin2="${x.k}" rows="4" maxlength="${ANSWER}" aria-label="${x.q}">${esc(a[x.k])}</textarea>`)).join('')+
+   `<label for="fextra">Anything else?</label><textarea id="fextra" data-fin2="extra" rows="4" maxlength="${ANSWER}">${esc(a.extra)}</textarea><div class="row" style="margin-top:18px"><button class="go" style="margin:0">This is our final plan</button><button type="button" class="plain" data-finback>Back</button></div></form>`;
+}
+function briefFinal(n){const f=S.final[n].a,t=(q,v)=>v?`${q}\n${v}\n\n`:'';
+  return `I am the parent. My family planned this together and I am typing it for them. ${TEAM[n].goal}\n\nThe family picked: ${S.won[n]}\nName: ${f.name}\n\n`+
+   asks(n).map(q=>q.type==='list'?t('The missions',many(q).map(k=>(f[k]||'').trim()).filter(Boolean).map((v,i)=>`${i+1}. ${v}`).join('\n')):q.type==='choice'?t(q.q,f[q.k]&&f[q.k]+(f[q.k+'more']?'. '+f[q.k+'more']:'')):t(q.q,f[q.k])).join('')+t('Anything else',f.extra)+
+   'Make it as a one-page website for phones. Build only what is written here. If something is missing or unclear, don’t fill it in and don’t suggest an answer. Ask me one question at a time and wait. When it’s done, list everything you decided for us, so we can change it.'}
+function printPage(n,who){
+  $('paper').innerHTML=`<h1>${esc(title(S.won[n]))}</h1>${who==='final'?finalHTML(n):`<h2>${esc(nm(who))}’s sheet</h2>${sheet(n,planOf(n,who).a,drawing(n,who))}`}`;
+  for(const im of $('paper').querySelectorAll('img[data-photo]')){const v=photos[n+'|'+im.dataset.photo];if(v){im.src=v;im.hidden=false}else im.remove()}
+  print()}
 const chosenWay=P=>P.ways[P.pick]||'';
 function planCard(n,p){const P=planOf(n,p);
   return `<article><h3 style="margin-top:0">${esc(nm(p))}</h3>${P.photo?`<img src="${P.photo}" alt="${esc(nm(p))}’s drawing">`:P.hasPhoto?`<img data-photo="${esc(p)}" alt="${esc(nm(p))}’s drawing" hidden>`:''}${asks(n).filter(q=>q.type!=='photo').map(q=>`<p class="qa"><b>${q.q}</b>${esc(q.type==='ways'?chosenWay(P):P.a[q.k])}</p>`).join('')}${inside()?`<button class="plain" data-brief="${esc(p)}">Copy for building</button>`:''}</article>`}
 function brief(n,p){const P=planOf(n,p);
-  return `I am the parent. My child planned this on paper and I am typing it for them.\n\nThe family picked: ${S.won[n]}\nKind: ${KIND[S.kind[n]][0]}\nMaker: ${nm(p)}\n\n`+asks(n).filter(q=>q.type!=='photo').map(q=>q.type==='ways'?`${q.q}\n${P.ways.map((w,i)=>`${i===P.pick?'* CHOSEN: ':'- '}${w}`).join('\n')}`:`${q.q}\n${P.a[q.k]}`).join('\n\n')+
+  return `I am the parent. My child planned this on paper and I am typing it for them.\n\nThe family picked: ${S.won[n]}${MONTHS[n]?'':'\nKind: '+KIND[S.kind[n]][0]}\nMaker: ${nm(p)}\n\n`+asks(n).filter(q=>q.type!=='photo').map(q=>q.type==='ways'?`${q.q}\n${P.ways.map((w,i)=>`${i===P.pick?'* CHOSEN: ':'- '}${w}`).join('\n')}`:`${q.q}\n${P.a[q.k]}`).join('\n\n')+
   `\n\nI am adding a photo of the hand-drawn screens. Make it as a one-page website. Build only what is written and drawn, and keep the screen layout. If something is missing or unclear, don’t fill it in and don’t suggest an answer. Ask me one question at a time and wait. When it’s done, list everything you decided for us, so we can change it.`}
 function missing(P,q){
+  if(q.type==='list')return many(q).some(k=>(P.a[k]||'').trim())?'':'Write at least one mission.';
+  if(q.type==='choice')return P.a[q.k]?'':'Choose one first.';
   if(q.type==='photo')return P.photo||P.hasPhoto?'':'Add a photo of your drawing.';
   if(q.type==='ways')return P.ways.some(w=>!w.trim())?'Fill in all three first.':P.pick<0?'Now choose one of the three.':'';
   const v=(P.a[q.k]||'').trim();
@@ -289,24 +356,24 @@ const zeroWork={[ZERO]:['The Toilet Searcher','toilet.html'],[ZERO2]:['How old a
 const zeroNotes=[['stuck','it only said “Finding where you are” and never moved.'],['stuck','the sea was green, like the land.'],['stuck','there was no button to send the feedback.'],['wish','people could read what others said.']].map(([kind,text])=>({kind,text,by:'Mom',jar:0,for:ZERO})).concat({kind:'stuck',text:'there was no Try again button.',by:'Big sister',jar:0,for:'Third maker'});
 const onClaude=!!window.claude||/claude/i.test(location.hostname);        // other websites can't open inside a page here
 const isFile=u=>/^[\w-]+\.html(\?[\w=&-]*)?$/.test(u), isArt=u=>/^https:\/\/claude\.ai\/(code\/)?artifact\/[\w-]+$/.test(u), isWeb=u=>/^https:\/\/[^\s"'<>]+$/.test(u);
-const makersOf=n=>n===0?Object.keys(zeroWork):planners(n);
+const makersOf=n=>n===0?Object.keys(zeroWork):TEAM[n]?['all']:planners(n);
 const workOf=(n,p)=>n===0?zeroWork[p][1]:S.works[n]?.[p]||'';
 const notesOf=(n,p)=>[...(n===0?zeroNotes.filter(x=>x.for===p):[]),...S.notes.filter(x=>x.jar===n&&x.for===p)];
 
 const countOf=(n,p)=>{const k=notesOf(n,p).length;return k+(k===1?' comment':' comments')};
 const makerButtons=(n,all)=>all.map(p=>`<button data-maker="${esc(p)}" aria-pressed="${p===maker}">${esc(nm(p))}${n===0?`<small>${esc(zeroWork[p][0])}</small>`:''}<small>${workOf(n,p)?countOf(n,p):'Not in yet'}</small></button>`).join('');
 function jarStep(n){
-  const all=makersOf(n);if(ON&&n&&inside()&&maker===me&&!all.includes(me))all.push(me);if(!all.includes(maker))maker=all[0]||'';
-  const too=ON&&n&&inside()&&!all.includes(me)?`<p style="margin-top:14px"><button class="plain" data-maker="${esc(me)}">I made one too</button></p>`:'';
+  const all=makersOf(n);if(ON&&n&&!TEAM[n]&&inside()&&maker===me&&!all.includes(me))all.push(me);if(!all.includes(maker))maker=all[0]||'';
+  const too=ON&&n&&!TEAM[n]&&inside()&&!all.includes(me)?`<p style="margin-top:14px"><button class="plain" data-maker="${esc(me)}">I made one too</button></p>`:'';
   if(!maker)return `<h2>Everyone’s work goes here</h2><p>${ON?'Everyone who planned gets a button here.':'Add the nicknames of the makers. Each maker gets a button.'}</p>${ON?too:`<div style="margin-top:14px">${people()}</div>`}`;
   const url=workOf(n,maker);
-  return `<h2>${n===0?'Three makers, three pickles':all.length===1?'One pickle, one problem':all.length+' pickles, one problem'}</h2><p>Tap a name to open what they made.</p>
+  return `<h2>${n===0?'Three makers, three pickles':all.length===1?'One pickle, one problem':all.length+' pickles, one problem'}</h2><p>${TEAM[n]?'We make this one together.':'Tap a name to open what they made.'}</p>
    <div id="makers">${makerButtons(n,all)}</div>${too}`+
    (url?`${isArt(url)?`<div id="live" title="Made by ${esc(nm(maker))}"><a href="${esc(url)}" target="_blank" rel="noopener">Open ${esc(nm(maker))}’s work</a></div><div class="row" style="margin-top:12px;justify-content:center"><a class="plain" href="${esc(url)}" target="_blank" rel="noopener">Open it on its own page</a>${n&&inside()?'<button class="plain" data-change>Change the address</button>':''}</div>`:isFile(url)||!onClaude?`<div class="stage${big?' big':''}" id="stage"><iframe title="Made by ${esc(nm(maker))}" src="${esc(url)}" allow="geolocation; camera; microphone; screen-wake-lock; fullscreen"></iframe></div><div class="row" style="margin-top:12px;justify-content:center"><button class="plain" data-big>Make it big</button>${n&&inside()?'<button class="plain" data-change>Change the address</button>':''}</div>`
       :`<p class="note">Other websites can’t open inside this practice page. On the real site it opens right here.</p><div class="row" style="margin-top:8px"><a href="${esc(url)}" target="_blank" rel="noopener">Open ${esc(nm(maker))}’s work</a><button class="plain" data-change>Change the address</button></div>`}${n===0?`<p class="note">${maker===ZERO?'Say yes to your location first.':maker===ZERO2?'Say yes to the camera. The photo stays on this phone.':'Say yes to the microphone. The sound stays on this phone.'}</p>`:''}<div id="talk">${talk(n)}</div>`
    :inside()?address(n):'<p>Nothing in this jar yet.</p>');
 }
-const address=n=>`<form id="work"><h3>Put ${esc(nm(maker))}’s work in the jar</h3><label for="url">Its web address</label><input type="text" id="url" inputmode="url" autocapitalize="off" placeholder="https://" value="${esc(workOf(n,maker))}"><button class="go">Put it in</button><p class="note" role="status">${esc(note)}</p></form>`;
+const address=n=>`<form id="work"><h3>Put ${maker==='all'?'our':esc(nm(maker))+'’s'} work in the jar</h3><label for="url">Its web address</label><input type="text" id="url" inputmode="url" autocapitalize="off" placeholder="https://" value="${esc(workOf(n,maker))}"><button class="go">Put it in</button><p class="note" role="status">${esc(note)}</p></form>`;
 function talk(n){
   const list=notesOf(n,maker), who=ON?(token?[me]:[]):S.people.filter(p=>p!==maker), own=ON&&maker===me;
   return `<h3>Comments for ${esc(nm(maker))}</h3>${list.length?`<ul class="say">${list.map(x=>`<li class="${x.kind}"><b>${x.kind==='reply'?'Reply':KINDS.find(k=>k[0]===x.kind)[1]}</b>${esc(x.text)} <small>${esc(nm(x.by))}</small></li>`).join('')}</ul>`:'<p>No comments yet.</p>'}`+
@@ -343,16 +410,17 @@ function tally(n){
   return list.filter(c=>(pts[c.id]||0)===top);
 }
 let from='shelf';const login=()=>{from=jar===null?'shelf':'jar-'+jar;location.hash='login'};
-function go(){big=false;planner='';at=0;$('small')?.remove();const m=/^#jar-(\d+)$/.exec(location.hash);jar=m&&+m[1]<13?+m[1]:null;note='';voting=false;chosen=[];asking=location.hash==='#login'&&ON&&!token;
+function go(){big=false;planner='';fin=null;at=0;$('small')?.remove();const m=/^#jar-(\d+)$/.exec(location.hash);jar=m&&+m[1]<13?+m[1]:null;note='';voting=false;chosen=[];asking=location.hash==='#login'&&ON&&!token;
   $('home').hidden=jar!==null||asking;$('room').hidden=jar===null&&!asking;
-  if(asking)room();else if(jar===null)home();else{step=jar?Math.min(3,Math.max(0,weekOf(jar))):0;room()}scrollTo(0,0)}
+  if(asking)room();else if(jar===null)home();else{step=!jar?0:TEAM[jar]&&S.won[jar]?S.works[jar]?.all?2:1:Math.min(3,Math.max(0,weekOf(jar)));room()}scrollTo(0,0)}
 addEventListener('hashchange',go);
 $('shelf').onclick=e=>{const b=e.target.closest('[data-jar]');if(b)location.hash='jar-'+b.dataset.jar};
 $('back').onclick=()=>{location.hash=asking?from:'shelf'};
 addEventListener('click',e=>{if(e.target.closest('[data-login]'))login();else if(e.target.closest('[data-out]')){if(box.length){$('who').firstChild.textContent='Wait until everything is sent.';return flush()}leave();home();flush()}});
-$('steps').onclick=e=>{const b=e.target.closest('[data-step]');if(b){step=+b.dataset.step;note='';planner='';room()}};
-$('panel').addEventListener('input',e=>{const t=e.target;if(t.id==='text')draft.text=t.value;else if(t.id==='title')draft.title=t.value;else if(t.dataset.ans){planOf(jar,planner).a[t.dataset.ans]=t.value;save()}else if(t.dataset.wayt){planOf(jar,planner).ways[+t.dataset.wayt]=t.value;save()}});
+$('steps').onclick=e=>{const b=e.target.closest('[data-step]');if(b){step=+b.dataset.step;note='';fin=null;planner='';room()}};
+$('panel').addEventListener('input',e=>{const t=e.target;if(t.id==='text')draft.text=t.value;else if(t.id==='title')draft.title=t.value;else if(t.dataset.ans){planOf(jar,planner).a[t.dataset.ans]=t.value;save()}else if(t.dataset.fin2){fin.a[t.dataset.fin2]=t.value;keepFin(jar)}else if(t.dataset.wayt){planOf(jar,planner).ways[+t.dataset.wayt]=t.value;save()}});
 let sure=false;
+const keepFin=n=>{if(fin)try{localStorage[FKEY(n)]=JSON.stringify(fin)}catch{}};
 $('panel').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset,n=jar;
   if('leave'in d){if(box.length&&offline){note='Wait until everything is sent.';return room()}leave();note='';voting=false;planner='';room();flush()}
@@ -364,7 +432,14 @@ $('panel').onclick=e=>{
   else if('next'in d){const P=planOf(n,planner),list=asks(n);note=missing(P,list[at]);
     if(!note){if(at<list.length-1)at++;else{const gap=list.findIndex(q=>missing(P,q));if(gap>=0){at=gap;note=missing(P,list[gap])}else{P.done=true;note=(ON?'Your':nm(planner)+'’s')+' plan is in.';planner=''}}const {photo,...p}=P;send({op:'plan',jar:n,plan:p})}save();room();$('panel').scrollIntoView({block:'nearest'})}
   else if('way'in d){planOf(n,planner).pick=+d.way;save();room()}
-  else if('openplans'in d){if(!donePlans(n).length)note='No plans yet.';else{S.opened[n]=!ON;note='';save();send({op:'openplans',jar:n})}room()}
+  else if('look'in d){const a=d.to==='ans'?planOf(n,planner).a:fin.a;a.look=d.look;keepFin(n);save();for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b)}
+  else if('print'in d)printPage(n,d.print)
+  else if('fin'in d){let old=null;try{old=JSON.parse(localStorage[FKEY(n)])}catch{}const now=S.final?.[n];fin=old&&old.rev===(now?.rev||0)?old:{rev:now?.rev||0,a:{...now?.a}};note='';room();scrollTo(0,0)}
+  else if('finback'in d){fin=null;note='';room();scrollTo(0,0)}
+  else if('add'in d){const [p,k]=d.add.split('|'),free=many(asks(n).find(x=>x.type==='list')).find(x=>!(fin.a[x]||'').trim());if(!free){b.textContent='10 is full';return}fin.a[free]=planOf(n,p).a[k].trim();keepFin(n);const y=scrollY;room();scrollTo(0,y)}
+  else if('brieffinal'in d){const t=briefFinal(n),show=()=>{const x=$('brief');x.hidden=false;x.value=t;x.focus();x.select()};(navigator.clipboard?.writeText(t)??Promise.reject()).then(()=>{b.textContent='Copied'},show)}
+  else if('openplans'in d&&!sure&&donePlans(n).length&&donePlans(n).length<here(n).length&&ON){note=`Only ${donePlans(n).length} of ${here(n).length} are in. After this, nobody can add or change theirs. Tap again to open.`;sure=true;setTimeout(()=>{sure=false},6000);room()}
+  else if('openplans'in d){sure=false;if(!donePlans(n).length)note='No plans yet.';else{S.opened[n]=!ON;note='';save();send({op:'openplans',jar:n})}room()}
   else if('brief'in d){const t=brief(n,d.brief);const show=()=>{const b=$('brief');b.hidden=false;b.value=t;b.focus();b.select();$('panel').querySelector('.note').textContent='Copy the text in the box below.'};
     (navigator.clipboard?.writeText(t)??Promise.reject()).then(()=>{b.textContent='Copied. Add the drawing too.'},show)}
   else if('maker'in d){maker=d.maker;note='';room()}
@@ -387,6 +462,10 @@ function putIn(){const t=(draft.title.trim()+'\n'+(draft.text||'').trim()).trim(
 $('panel').addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='door'){joining={word:$('jw').value,nick:$('jn').value,pin:$('jp').value};const b=e.target.querySelector('.go');b.disabled=true;b.textContent='Opening…';
     call({op:'join',...joining,since:Math.max(1,current())}).then(x=>{if(x.ok){token=x.token;write(MINE,token);me=token.split('.')[0];S=x.state;save();joining={};note='';asking=false;location.hash=from;return true}note=x.error},()=>{note='No internet. Try again.'}).then(ok=>ok||room());return}
+  if(e.target.id==='final'){const n=jar,a=fin.a,l=many(asks(n).find(x=>x.type==='list')),say=t=>{e.target.parentElement.querySelector('.note').textContent=t};
+    if(!(a.name||'').trim())return say('Give it a name first.');if(!l.some(k=>(a[k]||'').trim()))return say('Add at least one mission.');if(!a.look)return say('Choose how it looks.');
+    const b=e.target.querySelector('.go');b.disabled=true;b.textContent='Saving…';
+    call({op:'final',jar:n,rev:fin.rev,a}).then(x=>{b.disabled=false;b.textContent='This is our final plan';if(!x.ok)return say(x.error);S=x.state;fin=null;try{localStorage.removeItem(FKEY(n))}catch{}save();note='Saved. Everyone can see it now.';if(jar===n){room();scrollTo(0,0)}},()=>{b.disabled=false;b.textContent='This is our final plan';say('No internet. Try again. What you wrote is safe here.')});return}
   if(e.target.id==='work'){let u=$('url').value.trim();if(u&&!isFile(u)&&!/^https?:/.test(u))u='https://'+u;
     if(!isFile(u)&&!isWeb(u)){$('work').querySelector('.note').textContent='It should start with https://';return}
     (S.works[jar]??={})[maker]=u;note='';save();send({op:'work',jar,maker,url:u});return room()}
