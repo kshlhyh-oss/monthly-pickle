@@ -263,14 +263,14 @@ const TEAM={1:{
  asks:[
   {k:'boring',q:'What makes a museum boring for you?',h:'Think of the last time. What were you doing when it got boring?'},
   {k:'found',q:'Look at the museum’s website. What could we use for missions?',h:'Write down the art, rooms, artists and strange facts you find. Write where you found each one.',link:['Open the museum’s website','https://guggenheimabudhabi.ae/en']},
-  {k:'m',type:'list',n:10,q:'Now make 10 missions from what you found.',h:'Explain each one so well that someone else could do it. Where do you go, what do you do, and how do you get the stamp?',one:'Mission',s:'The missions'},
+  {k:'m',type:'list',n:10,final:20,q:'Now make 10 missions from what you found.',h:'Explain each one so well that someone else could do it. Where do you go, what do you do, and how do you get the stamp?',one:'Mission',s:'The missions'},
   {k:'look',type:'choice',of:['A map','A list','Stamp cards','My own way'],q:'How will the missions look on the screen?',h:'Choose one, then explain it. You can draw it on paper and add a photo.'},
   {k:'prize',q:'What happens when you have all the stamps? What is the prize?'}]
 }};
 const asks=n=>TEAM[n]?TEAM[n].asks:[...FIRST,...(MONTHS[n]||KIND[S.kind[n]][1]),...LAST];
 const planOf=(n,p)=>((S.plans[n]??={})[p]??={a:{},ways:['','',''],pick:-1});
 const planners=n=>!ON?here(n):S.people.filter(p=>S.plans[n]?.[p]?.done||S.works[n]?.[p]);   // whoever planned or made something
-const ANSWER=3000, many=q=>Array.from({length:q.n},(_,i)=>q.k+(i+1));
+const ANSWER=3000, many=(q,n=q.n)=>Array.from({length:n},(_,i)=>q.k+(i+1));
 const donePlans=n=>S.people.filter(p=>S.plans[n]?.[p]?.done);
 function mixStep(n){
   if(!S.won[n])return '<h2>First, the family picks one</h2><p>The plan starts after the Friday vote.</p><button class="go" data-step0>Go to Pick</button>';
@@ -292,11 +292,12 @@ function mixStep(n){
    <h3>${done.length} ${done.length===1?'plan is':'plans are'} in</h3>${boss()?'<button class="go" style="margin-top:0" data-openplans>Open the plans</button>':inside()?`<p>When they are all in, ${BOSS} opens them.</p>`:''}<p class="note" role="status">${esc(note)}</p>${MONTHS[n]?`<p>${asks(n).length} questions, made for this month’s idea.</p>`:`<p>These are the questions for: ${KIND[S.kind[n]][0].toLowerCase()}. ${inside()?'<button class="plain" data-rekind>Change the kind</button>':''}</p>`}`;
 }
 const photoBox=P=>`${P.photo?`<img src="${P.photo}" alt="Your drawing">`:''}<label class="plain pick" for="pic">${P.photo?'Change the photo':'Add a photo'}</label><input type="file" id="pic" accept="image/*">`;
-const listBoxes=(q,a,to)=>many(q).map((k,i)=>`<label for="${to+k}">${q.one} ${i+1}</label><textarea id="${to+k}" data-${to}="${k}" rows="3" maxlength="1000">${esc(a[k])}</textarea>`).join('');
+const most=q=>Math.max(q.n,q.final||0);
+const listBoxes=(q,a,to)=>many(q,to==='fin2'?most(q):q.n).map((k,i)=>`<label for="${to+k}">${q.one} ${i+1}</label><textarea id="${to+k}" data-${to}="${k}" rows="3" maxlength="1000">${esc(a[k])}</textarea>`).join('');
 const choiceBox=(q,a,to)=>`<div class="row" style="margin-top:14px">${q.of.map(o=>`<button type="button" class="who" data-look="${o}" data-to="${to}" aria-pressed="${a[q.k]===o}">${o}</button>`).join('')}</div><label for="${to}more">How does it work?</label><textarea id="${to}more" data-${to}="${q.k}more" rows="5" maxlength="${ANSWER}">${esc(a[q.k+'more'])}</textarea>`;
 // one page with every answer, for reading and for printing
 const sheet=(n,a,pic='')=>asks(n).map(q=>{
-  const t=q.type==='list'?`<ol>${many(q).filter(k=>(a[k]||'').trim()).map(k=>`<li>${esc(a[k].trim())}</li>`).join('')}</ol>`:q.type==='choice'?`<p class="more"><b>${esc(a[q.k])}</b>${a[q.k+'more']?'\n'+esc(a[q.k+'more']):''}</p>${pic}`:`<p class="more">${esc(a[q.k])}</p>`;
+  const t=q.type==='list'?`<ol>${many(q,most(q)).filter(k=>(a[k]||'').trim()).map(k=>`<li>${esc(a[k].trim())}</li>`).join('')}</ol>`:q.type==='choice'?`<p class="more"><b>${esc(a[q.k])}</b>${a[q.k+'more']?'\n'+esc(a[q.k+'more']):''}</p>${pic}`:`<p class="more">${esc(a[q.k])}</p>`;
   return a[q.k]||q.type==='list'?`<h4>${q.s||q.q}</h4>${t}`:''}).join('');
 const drawing=(n,p)=>{const P=planOf(n,p);return P.photo?`<img src="${P.photo}" alt="${esc(nm(p))}’s drawing">`:P.hasPhoto?`<img data-photo="${esc(p)}" alt="${esc(nm(p))}’s drawing" hidden>`:''};
 const finalHTML=n=>{const f=S.final[n].a;return `<h3 class="big">${esc(f.name)}</h3><p>${TEAM[n].goal}</p>${sheet(n,f)}${f.extra?`<h4>Anything else?</h4><p class="more">${esc(f.extra)}</p>`:''}`};
@@ -317,16 +318,16 @@ function teamMix(n,top,done){
     say+`<textarea id="brief" rows="8" readonly hidden></textarea><h3>Everyone’s sheets</h3><div class="plans">${done.map(p=>`<article class="sheet"><h3>${esc(nm(p))}</h3>${sheet(n,planOf(n,p).a,drawing(n,p))}<button class="plain" data-print="${esc(p)}" style="margin-top:12px">Print</button></article>`).join('')}</div>`;
 }
 function finalForm(n,done){
-  const a=fin.a, q=asks(n), list=q.find(x=>x.type==='list'), have=many(list).map(k=>(a[k]||'').trim());
+  const a=fin.a, q=asks(n), list=q.find(x=>x.type==='list'), have=many(list,most(list)).map(k=>(a[k]||'').trim());
   const all=done.flatMap(p=>many(list).filter(k=>(planOf(n,p).a[k]||'').trim()).map(k=>({p,k,t:planOf(n,p).a[k].trim()})));
   return `<h2>Our final plan</h2><p>One person types, everyone decides.</p><form id="final"><label for="fname">What is it called?</label><input type="text" id="fname" data-fin2="name" maxlength="60" autocomplete="off" value="${esc(a.name)}">
    <h3>Everyone’s missions</h3><p>Tap Add to put one in the final plan. You can still change the words.</p><ul class="poll">${all.map(m=>`<li><div><span class="more">${esc(m.t)}</span>${have.includes(m.t)?'<b style="font-size:16px">Added</b>':`<button type="button" class="plain" data-add="${esc(m.p+'|'+m.k)}">Add</button>`}</div><small>By ${esc(nm(m.p))}</small></li>`).join('')}</ul>
-   <h3>The final missions</h3>${listBoxes(list,a,'fin2')}`+q.filter(x=>x!==list&&x.k!=='boring'&&x.k!=='found').map(x=>`<h3>${x.q}</h3>`+(x.type==='choice'?choiceBox(x,a,'fin2'):`<textarea data-fin2="${x.k}" rows="4" maxlength="${ANSWER}" aria-label="${x.q}">${esc(a[x.k])}</textarea>`)).join('')+
+   <h3>The final missions: ${have.filter(Boolean).length} of ${most(list)}</h3><p>You don’t have to fill them all.</p>${listBoxes(list,a,'fin2')}`+q.filter(x=>x!==list&&x.k!=='boring'&&x.k!=='found').map(x=>`<h3>${x.q}</h3>`+(x.type==='choice'?choiceBox(x,a,'fin2'):`<textarea data-fin2="${x.k}" rows="4" maxlength="${ANSWER}" aria-label="${x.q}">${esc(a[x.k])}</textarea>`)).join('')+
    `<label for="fextra">Anything else?</label><textarea id="fextra" data-fin2="extra" rows="4" maxlength="${ANSWER}">${esc(a.extra)}</textarea><div class="row" style="margin-top:18px"><button class="go" style="margin:0">This is our final plan</button><button type="button" class="plain" data-finback>Back</button></div></form>`;
 }
 function briefFinal(n){const f=S.final[n].a,t=(q,v)=>v?`${q}\n${v}\n\n`:'';
   return `I am the parent. My family planned this together and I am typing it for them. ${TEAM[n].goal}\n\nThe family picked: ${S.won[n]}\nName: ${f.name}\n\n`+
-   asks(n).map(q=>q.type==='list'?t('The missions',many(q).map(k=>(f[k]||'').trim()).filter(Boolean).map((v,i)=>`${i+1}. ${v}`).join('\n')):q.type==='choice'?t(q.q,f[q.k]&&f[q.k]+(f[q.k+'more']?'. '+f[q.k+'more']:'')):t(q.q,f[q.k])).join('')+t('Anything else',f.extra)+
+   asks(n).map(q=>q.type==='list'?t('The missions',many(q,most(q)).map(k=>(f[k]||'').trim()).filter(Boolean).map((v,i)=>`${i+1}. ${v}`).join('\n')):q.type==='choice'?t(q.q,f[q.k]&&f[q.k]+(f[q.k+'more']?'. '+f[q.k+'more']:'')):t(q.q,f[q.k])).join('')+t('Anything else',f.extra)+
    'Make it as a one-page website for phones. Build only what is written here. If something is missing or unclear, don’t fill it in and don’t suggest an answer. Ask me one question at a time and wait. When it’s done, list everything you decided for us, so we can change it.'}
 function printPage(n,who){
   $('paper').innerHTML=`<h1>${esc(title(S.won[n]))}</h1>${who==='final'?finalHTML(n):`<h2>${esc(nm(who))}’s sheet</h2>${sheet(n,planOf(n,who).a,drawing(n,who))}`}`;
@@ -438,7 +439,7 @@ $('panel').onclick=e=>{
   else if('print'in d)printPage(n,d.print)
   else if('fin'in d){let old=null;try{old=JSON.parse(localStorage[FKEY(n)])}catch{}const now=S.final?.[n];fin=old&&old.rev===(now?.rev||0)?old:{rev:now?.rev||0,a:{...now?.a}};note='';room();scrollTo(0,0)}
   else if('finback'in d){fin=null;note='';room();scrollTo(0,0)}
-  else if('add'in d){const [p,k]=d.add.split('|'),free=many(asks(n).find(x=>x.type==='list')).find(x=>!(fin.a[x]||'').trim());if(!free){b.textContent='10 is full';return}fin.a[free]=planOf(n,p).a[k].trim();keepFin(n);const y=scrollY;room();scrollTo(0,y)}
+  else if('add'in d){const [p,k]=d.add.split('|'),fl=asks(n).find(x=>x.type==='list'),free=many(fl,most(fl)).find(x=>!(fin.a[x]||'').trim());if(!free){b.textContent='It’s full';return}fin.a[free]=planOf(n,p).a[k].trim();keepFin(n);const y=scrollY;room();scrollTo(0,y)}
   else if('brieffinal'in d){const t=briefFinal(n),show=()=>{const x=$('brief');x.hidden=false;x.value=t;x.focus();x.select()};(navigator.clipboard?.writeText(t)??Promise.reject()).then(()=>{b.textContent='Copied'},show)}
   else if('openplans'in d&&!sure&&donePlans(n).length&&donePlans(n).length<here(n).length&&ON){note=`Only ${donePlans(n).length} of ${here(n).length} are in. After this, nobody can add or change theirs. Tap again to open.`;sure=true;setTimeout(()=>{sure=false},6000);room()}
   else if('openplans'in d){sure=false;if(!donePlans(n).length)note='No plans yet.';else{S.opened[n]=!ON;note='';save();send({op:'openplans',jar:n})}room()}
@@ -464,7 +465,7 @@ function putIn(){const t=(draft.title.trim()+'\n'+(draft.text||'').trim()).trim(
 $('panel').addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='door'){joining={word:$('jw').value,nick:$('jn').value,pin:$('jp').value};const b=e.target.querySelector('.go');b.disabled=true;b.textContent='Opening…';
     call({op:'join',...joining,since:Math.max(1,current())}).then(x=>{if(x.ok){token=x.token;write(MINE,token);me=token.split('.')[0];S=x.state;save();joining={};note='';asking=false;location.hash=from;return true}note=x.error},()=>{note='No internet. Try again.'}).then(ok=>ok||room());return}
-  if(e.target.id==='final'){const n=jar,a=fin.a,l=many(asks(n).find(x=>x.type==='list')),say=t=>{e.target.parentElement.querySelector('.note').textContent=t};
+  if(e.target.id==='final'){const n=jar,a=fin.a,fl=asks(n).find(x=>x.type==='list'),l=many(fl,most(fl)),say=t=>{e.target.parentElement.querySelector('.note').textContent=t};
     if(!(a.name||'').trim())return say('Give it a name first.');if(!l.some(k=>(a[k]||'').trim()))return say('Add at least one mission.');if(!a.look)return say('Choose how it looks.');
     const b=e.target.querySelector('.go');b.disabled=true;b.textContent='Saving…';
     call({op:'final',jar:n,rev:fin.rev,a}).then(x=>{b.disabled=false;b.textContent='This is our final plan';if(!x.ok)return say(x.error);S=x.state;fin=null;try{localStorage.removeItem(FKEY(n))}catch{}save();note='Saved. Everyone can see it now.';if(jar===n){room();scrollTo(0,0)}},()=>{b.disabled=false;b.textContent='This is our final plan';say('No internet. Try again. What you wrote is safe here.')});return}
