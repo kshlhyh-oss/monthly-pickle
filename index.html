@@ -91,6 +91,7 @@ a.plain{display:inline-flex;align-items:center;text-decoration:none;color:inheri
 .path{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px;padding:0;counter-reset:p}.path li{counter-increment:p;border-radius:20px;padding:5px 13px;font-size:15px;background:var(--wall);opacity:.6}.path li:before{content:counter(p) ". "}.path [aria-current]{opacity:1;font-weight:800}
 #paper{display:none}
 @media print{@page{margin:14mm}:root{color-scheme:light}html,body{background:#fff!important;color:#000!important}body>*:not(#paper){display:none!important}#paper{display:block!important;font:11pt/1.4 "Gothic A1",sans-serif}#paper h1{font-size:20pt}#paper h2,#paper h3{font-size:14pt;margin:4pt 0}#paper h4{font-size:11.5pt;margin:9pt 0 2pt;break-after:avoid}#paper p,#paper ol{margin:0}#paper ol{padding-left:18pt}#paper li{margin:2pt 0;white-space:pre-line;break-inside:avoid}#paper img{max-width:100%;max-height:90mm;display:block;margin-top:6pt}}
+#panel .story{list-style:none;margin:10px 0 0;padding:0 0 0 22px;border-left:4px solid #8ea324}#panel .story>li{position:relative;margin:0 0 20px}#panel .story>li:before{content:'';position:absolute;left:-33px;top:5px;width:18px;height:18px;border-radius:50%;background:#57b840;border:3px solid var(--line);box-sizing:border-box}.story strong,.story small{display:block}
 #panel ul.dots{padding-left:20px;margin:8px 0}#panel ul.dots li{margin:7px 0}
 </style>
 <div class="row"><button class="back" id="back">Back to the shelf</button><button class="back" data-login id="log2" hidden>Log in</button></div>
@@ -260,6 +261,14 @@ const TEAM={1:{
  tag:()=>today<=new Date(2027,0,1)?'Museum 1 Jan':'Taste it',
  when:['Picked on Sun 27 Dec','Sheets and the final plan by Mon 28 Dec','Ready to try by Wed 30 Dec','At the museum on Fri 1 Jan. Then fix and choose'],
  goal:'We use it at the museum on Fri 1 Jan 2027.',
+ made:()=>inside()?'museum.html':'museum.html?g',            // what we made. Visitors get the version without our names
+ story:[
+  ['Sun 27 Dec','We picked it','Everyone wrote an idea and voted. The stamp game for the museum won.'],
+  ['Mon 28 Dec','We planned it','Everyone filled in a sheet. We put the best parts together into one final plan with 20 missions.'],
+  ['Mon 28 Dec','The first version','A map with 20 circles. Do a mission, get a stamp. The pumpkin stops the clock.'],
+  ['Mon 28 Dec','We tried it and fixed it',['There was no place to write a name on one phone. Now there is.','The answers came out too early. Now they stay secret until the end.','The map looked empty. Now it has a path and little drawings.','The first page got its own drawing.','Anyone can try it with a QR code.']],
+  ['Tue 29 Dec','We made it more fun',['Do a pose for the photo: be a baobab, salute like a captain.','Questions with no wrong answers, like “Why do you think the artist made this?”','We got lost after the answers. Now they lead back to the results.','When all five are back, 1st to 5th show up by themselves.']],
+  ['Fri 1 Jan','We use it at the museum','']],
  asks:[
   {k:'boring',q:'What makes a museum boring for you?',h:'Think of the last time. What were you doing when it got boring?'},
   {k:'found',q:'Look at the museum’s website. What could we use for missions?',h:'Write down the art, rooms, artists and strange facts you find. Write where you found each one.',link:['Open the museum’s website','https://guggenheimabudhabi.ae/en']},
@@ -293,7 +302,7 @@ function mixStep(n){
 }
 const photoBox=P=>`${P.photo?`<img src="${P.photo}" alt="Your drawing">`:''}<label class="plain pick" for="pic">${P.photo?'Change the photo':'Add a photo'}</label><input type="file" id="pic" accept="image/*">`;
 const most=q=>Math.max(q.n,q.final||0);
-const listBoxes=(q,a,to)=>many(q,to==='fin2'?most(q):q.n).map((k,i)=>`<label for="${to+k}">${q.one} ${i+1}</label><textarea id="${to+k}" data-${to}="${k}" rows="3" maxlength="1000">${esc(a[k])}</textarea>`).join('');
+const listBoxes=(q,a,to)=>many(q,to==='fin2'?most(q):q.n).map((k,i)=>`<label for="${to+k}">${q.one} ${i+1}</label><textarea id="${to+k}" data-${to}="${k}" rows="3" maxlength="1000">${esc(a[k])}</textarea>${to==='fin2'&&(a[k]||'').trim()?`<button type="button" class="plain" data-drop="${k}">Remove ${i+1}</button>`:''}`).join('');
 const choiceBox=(q,a,to)=>`<div class="row" style="margin-top:14px">${q.of.map(o=>`<button type="button" class="who" data-look="${o}" data-to="${to}" aria-pressed="${a[q.k]===o}">${o}</button>`).join('')}</div><label for="${to}more">How does it work?</label><textarea id="${to}more" data-${to}="${q.k}more" rows="5" maxlength="${ANSWER}">${esc(a[q.k+'more'])}</textarea>`;
 // one page with every answer, for reading and for printing
 const sheet=(n,a,pic='')=>asks(n).map(q=>{
@@ -360,7 +369,8 @@ const zeroNotes=[['stuck','it only said “Finding where you are” and never mo
 const onClaude=!!window.claude||/claude/i.test(location.hostname);        // other websites can't open inside a page here
 const isFile=u=>/^[\w-]+\.html(\?[\w=&-]*)?$/.test(u), isArt=u=>/^https:\/\/claude\.ai\/(code\/)?artifact\/[\w-]+$/.test(u), isWeb=u=>/^https:\/\/[^\s"'<>]+$/.test(u);
 const makersOf=n=>n===0?Object.keys(zeroWork):TEAM[n]?['all']:planners(n);
-const workOf=(n,p)=>n===0?zeroWork[p][1]:S.works[n]?.[p]||'';
+const workOf=(n,p)=>n===0?zeroWork[p][1]:S.works[n]?.[p]||(p==='all'&&TEAM[n]?.made?.())||'';
+const storyHTML=n=>TEAM[n]?.story?`<h3>How we made it</h3><ol class="story">${TEAM[n].story.map(([d,h,t])=>`<li><small>${d}</small><strong>${h}</strong>${Array.isArray(t)?`<ul class="dots">${t.map(x=>`<li>${x}</li>`).join('')}</ul>`:t?`<p>${t}</p>`:''}</li>`).join('')}</ol>`:'';
 const notesOf=(n,p)=>[...(n===0?zeroNotes.filter(x=>x.for===p):[]),...S.notes.filter(x=>x.jar===n&&x.for===p)];
 
 const countOf=(n,p)=>{const k=notesOf(n,p).length;return k+(k===1?' comment':' comments')};
@@ -372,8 +382,8 @@ function jarStep(n){
   const url=workOf(n,maker);
   return `<h2>${n===0?'Three makers, three pickles':all.length===1?'One pickle, one problem':all.length+' pickles, one problem'}</h2><p>${TEAM[n]?'We make this one together.':'Tap a name to open what they made.'}</p>
    <div id="makers">${makerButtons(n,all)}</div>${too}`+
-   (url?`${isArt(url)?`<div id="live" title="Made by ${esc(nm(maker))}"><a href="${esc(url)}" target="_blank" rel="noopener">Open ${esc(nm(maker))}’s work</a></div><div class="row" style="margin-top:12px;justify-content:center"><a class="plain" href="${esc(url)}" target="_blank" rel="noopener">Open it on its own page</a>${n&&inside()?'<button class="plain" data-change>Change the address</button>':''}</div>`:isFile(url)||!onClaude?`<div class="stage${big?' big':''}" id="stage"><iframe title="Made by ${esc(nm(maker))}" src="${esc(url)}" allow="geolocation; camera; microphone; screen-wake-lock; fullscreen"></iframe></div><div class="row" style="margin-top:12px;justify-content:center"><button class="plain" data-big>Make it big</button>${n&&inside()?'<button class="plain" data-change>Change the address</button>':''}</div>`
-      :`<p class="note">Other websites can’t open inside this practice page. On the real site it opens right here.</p><div class="row" style="margin-top:8px"><a href="${esc(url)}" target="_blank" rel="noopener">Open ${esc(nm(maker))}’s work</a><button class="plain" data-change>Change the address</button></div>`}${n===0?`<p class="note">${maker===ZERO?'Say yes to your location first.':maker===ZERO2?'Say yes to the camera. The photo stays on this phone.':'Say yes to the microphone. The sound stays on this phone.'}</p>`:''}<div id="talk">${talk(n)}</div>`
+   (url?`${isArt(url)?`<div id="live" title="Made by ${esc(nm(maker))}"><a href="${esc(url)}" target="_blank" rel="noopener">Open ${esc(nm(maker))}’s work</a></div><div class="row" style="margin-top:12px;justify-content:center"><a class="plain" href="${esc(url)}" target="_blank" rel="noopener">Open it on its own page</a>${n&&inside()?'<button class="plain" data-change>Change the address</button>':''}</div>`:isFile(url)||!onClaude?`<div class="stage${big?' big':''}" id="stage"><iframe title="Made by ${esc(nm(maker))}" src="${esc(url)}" allow="geolocation; camera; microphone; screen-wake-lock; fullscreen"></iframe></div><div class="row" style="margin-top:12px;justify-content:center">${n&&isFile(url)?`<a class="go" style="margin:0;text-decoration:none" href="${esc(url)}">Open it</a>`:''}<button class="plain" data-big>Make it big</button>${n&&inside()?'<button class="plain" data-change>Change the address</button>':''}</div>`
+      :`<p class="note">Other websites can’t open inside this practice page. On the real site it opens right here.</p><div class="row" style="margin-top:8px"><a href="${esc(url)}" target="_blank" rel="noopener">Open ${esc(nm(maker))}’s work</a><button class="plain" data-change>Change the address</button></div>`}${n===0?`<p class="note">${maker===ZERO?'Say yes to your location first.':maker===ZERO2?'Say yes to the camera. The photo stays on this phone.':'Say yes to the microphone. The sound stays on this phone.'}</p>`:''}${storyHTML(n)}<div id="talk">${talk(n)}</div>`
    :inside()?address(n):'<p>Nothing in this jar yet.</p>');
 }
 const address=n=>`<form id="work"><h3>Put ${maker==='all'?'our':esc(nm(maker))+'’s'} work in the jar</h3><label for="url">Its web address</label><input type="text" id="url" inputmode="url" autocapitalize="off" placeholder="https://" value="${esc(workOf(n,maker))}"><button class="go">Put it in</button><p class="note" role="status">${esc(note)}</p></form>`;
@@ -415,7 +425,7 @@ function tally(n){
 let from='shelf';const login=()=>{from=jar===null?'shelf':'jar-'+jar;location.hash='login'};
 function go(){big=false;planner='';fin=null;at=0;$('small')?.remove();const m=/^#jar-(\d+)$/.exec(location.hash);jar=m&&+m[1]<13?+m[1]:null;note='';voting=false;chosen=[];asking=location.hash==='#login'&&ON&&!token;
   $('home').hidden=jar!==null||asking;$('room').hidden=jar===null&&!asking;
-  if(asking)room();else if(jar===null)home();else{step=!jar?0:TEAM[jar]&&S.won[jar]?S.works[jar]?.all?2:1:Math.min(3,Math.max(0,weekOf(jar)));room()}scrollTo(0,0)}
+  if(asking)room();else if(jar===null)home();else{step=!jar?0:TEAM[jar]&&S.won[jar]?workOf(jar,'all')?2:1:Math.min(3,Math.max(0,weekOf(jar)));room()}scrollTo(0,0)}
 addEventListener('hashchange',go);
 $('shelf').onclick=e=>{const b=e.target.closest('[data-jar]');if(b)location.hash='jar-'+b.dataset.jar};
 $('back').onclick=()=>{location.hash=asking?from:'shelf'};
@@ -439,6 +449,7 @@ $('panel').onclick=e=>{
   else if('print'in d)printPage(n,d.print)
   else if('fin'in d){let old=null;try{old=JSON.parse(localStorage[FKEY(n)])}catch{}const now=S.final?.[n];fin=old&&old.rev===(now?.rev||0)?old:{rev:now?.rev||0,a:{...now?.a}};note='';room();scrollTo(0,0)}
   else if('finback'in d){fin=null;note='';room();scrollTo(0,0)}
+  else if('drop'in d){const fl=asks(n).find(x=>x.type==='list'),ks=many(fl,most(fl)),i=ks.indexOf(d.drop);ks.slice(i).forEach((k,j)=>fin.a[k]=fin.a[ks[i+j+1]]||'');keepFin(n);const y=scrollY;room();scrollTo(0,y)}
   else if('add'in d){const [p,k]=d.add.split('|'),fl=asks(n).find(x=>x.type==='list'),free=many(fl,most(fl)).find(x=>!(fin.a[x]||'').trim());if(!free){b.textContent='It’s full';return}fin.a[free]=planOf(n,p).a[k].trim();keepFin(n);const y=scrollY;room();scrollTo(0,y)}
   else if('brieffinal'in d){const t=briefFinal(n),show=()=>{const x=$('brief');x.hidden=false;x.value=t;x.focus();x.select()};(navigator.clipboard?.writeText(t)??Promise.reject()).then(()=>{b.textContent='Copied'},show)}
   else if('openplans'in d&&!sure&&donePlans(n).length&&donePlans(n).length<here(n).length&&ON){note=`Only ${donePlans(n).length} of ${here(n).length} are in. After this, nobody can add or change theirs. Tap again to open.`;sure=true;setTimeout(()=>{sure=false},6000);room()}
