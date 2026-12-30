@@ -29,6 +29,17 @@ header p{font-size:19px;margin-top:8px;max-width:34em}
 .tag{position:absolute;top:6px;z-index:2;background:var(--red);color:#fff;font-weight:800;font-size:14px;line-height:1.2;padding:6px 11px;border-radius:16px;white-space:nowrap}
 #shelf .later{opacity:.62}
 @media(min-width:760px){#shelf{--h:262px;grid-template-columns:repeat(5,minmax(0,1fr))}#shelf svg{width:146px}}
+.rays{position:absolute;left:50%;top:58%;width:1500px;height:1500px;margin:-750px;background:repeating-conic-gradient(#ffffff8c 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 6%,transparent 50%);mask:radial-gradient(circle,#000 6%,transparent 50%);animation:turn 60s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}
+#gold{position:relative;height:246px;max-width:1076px;margin:14px auto 0;width:calc(100% - 24px);border-radius:20px 20px 0 0;overflow:hidden;color:#14301a;background:radial-gradient(circle at 50% 58%,#fffbe0 0,#ffe98a 30%,#ffc928 68%,#f3b10c 100%)}
+#gold h2{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:27px;z-index:3}
+#gold button{position:absolute;left:50%;bottom:10px;width:124px;margin-left:-62px;border:0;background:none;padding:0;z-index:2;cursor:pointer;color:inherit}.gj svg{display:block;width:100%;overflow:visible}
+.board{height:18px;max-width:1088px;width:calc(100% - 12px);margin:0 auto 24px;border-radius:4px;background:linear-gradient(#ffe89a,#e0a21a 45%,#a86a08);box-shadow:0 5px 0 #7d4c06}
+.star{position:absolute;z-index:3;pointer-events:none;fill:#fff;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #fff6c0);animation:tw 2.2s ease-in-out infinite}@keyframes tw{0%,100%{transform:scale(.15);opacity:0}50%{transform:scale(1) rotate(45deg);opacity:1}}
+.sheen{animation:sh 3s ease-in-out infinite}@keyframes sh{0%,35%{transform:translateX(-35px)}75%,100%{transform:translateX(130px)}}
+#shelf .side{touch-action:manipulation}#shelf .side svg{width:82px;overflow:visible;transform:rotate(5deg);transform-origin:80% 100%}#shelf .side:hover svg{transform:rotate(-2deg)}#shelf .side.pop svg{animation:pop .5s}@keyframes pop{30%{transform:rotate(-9deg) translateY(-14px)}60%{transform:rotate(9deg)}100%{transform:rotate(5deg)}}
+.lid{transition:transform .45s,opacity .45s;transform-origin:50% 0}.open .lid{transform:translate(28px,-62px) rotate(50deg);opacity:0}
+.bubble{position:absolute;bottom:136px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#14301a;border:3px solid #14301a;border-radius:18px;padding:5px 12px;font-weight:800;font-size:15px;z-index:4}.bubble:after{content:'';position:absolute;left:50%;bottom:-9px;width:12px;height:12px;margin-left:-6px;background:#fff;border:solid #14301a;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.nums div{font-size:15px;line-height:1.3;border:3px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}.nums b{display:block;font:400 30px/1.1 "Bagel Fat One",sans-serif}
 #crate{max-width:1100px;margin:26px auto 0;padding:0 20px 60px}
 #crate h2{font-size:32px}#crate>p{margin:6px 0 14px}
 #crate ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
@@ -36,6 +47,7 @@ header p{font-size:19px;margin-top:8px;max-width:34em}
 #crate li{white-space:pre-line;background:var(--cuke);color:#0c2411;font-weight:600;border-radius:26px;padding:11px 20px;max-width:100%;overflow-wrap:anywhere}
 </style>
 <header><h1>Monthly Pickle</h1><p>We get into one pickle a month. Then we get out of it.</p><p id="who" class="row"></p></header>
+<section id="gold" aria-label="Top shelf: the ones we really use"></section><div class="board"></div>
 <main id="shelf" aria-label="Shelf of jars, one for each month"></main>
 <section id="crate"><h2>In a Pickle</h2><p>Ideas nobody picked yet. They can come back any month.</p><ul id="left"></ul></section>
 </div>
@@ -124,7 +136,7 @@ const current=()=>{for(let n=1;n<=12;n++)if(weekOf(n)<4)return n;return 12};
 // ---------- the family notebook: what one phone writes, every phone sees ----------
 const ON=!!SHARED_URL, MINE='monthly-pickle-me', BOX='monthly-pickle-box';
 const read=(k,or)=>{try{return JSON.parse(localStorage[k])??or}catch{return or}}, write=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};
-let token=ON?read(MINE,''):'', box=ON?read(BOX,[]):[], busy=false, offline=false, joining={}, asking=false;
+let token=ON?read(MINE,''):'', box=ON?read(BOX,[]):[], busy=false, offline=false, joining={}, asking=false, gold=false;
 const inside=()=>!ON||!!token;
 if(ON)me=token.split?.('.')[0]||'';
 const nm=p=>p==='all'?'All of us':S.names?.[p]||p;
@@ -148,7 +160,7 @@ function take(st){
   for(const n in own)if(own[n][me]&&!st.opened[n]){const mine=own[n][me],theirs=st.plans[n]?.[me];(st.plans[n]??={})[me]=!theirs||planner&&+n===jar?mine:{...theirs,photo:mine.photo}}
   S=st;save();if(/^Only \d/.test(note))note='';if(JSON.stringify(S)!==was)refresh()}
 function refresh(){
-  if(jar===null)return home();
+  if(gold)return room();if(jar===null)return home();
   const f=document.activeElement;if(planner||fin||draft.text||draft.title||f&&/^(TEXTAREA|INPUT|SELECT)$/.test(f.tagName))return;
   if(step===2&&$('talk')&&(workOf(jar,maker)===shown)){$('talk').innerHTML=talk(jar);$('makers').innerHTML=makerButtons(jar,makersOf(jar));return}
   const y=scrollY;room();scrollTo(0,y)}
@@ -179,6 +191,40 @@ function drawJar(kind,count,l1,l2){
        :'<ellipse cx="60" cy="27" rx="36" ry="6" fill="none" stroke="var(--line)" stroke-width="4"/>')+
   `<rect x="21" y="118" width="78" height="38" rx="4" fill="#fffef4" stroke="#14301a" stroke-width="2.5"/><text x="60" y="135" text-anchor="middle" font-family="Bagel Fat One, sans-serif" font-size="16" fill="#14301a">${esc(l1)}</text><text x="60" y="150" text-anchor="middle" font-family="Gothic A1, sans-serif" font-weight="800" font-size="12" fill="#14301a">${esc(l2)}</text></svg>`;
 }
+const glass=(y)=>`M30 ${y}h60q14 6 14 20v66q0 16-16 16H32q-16 0-16-16V${y+20}q0-14 14-20z`;
+const radish=(ox=0,oy=0,k=1)=>`<g transform="translate(${ox} ${oy}) scale(${k})" stroke="#14301a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M-4-26q-18-8-20-27 16 1 23 18-4-20 5-33 11 13 4 32 8-14 21-14-1 18-21 25z" fill="#57b840"/><path d="M26 18q14 8 17-3t-8-10q-9 2-4 9t17 4" fill="none" stroke-width="4"/><path d="M0-29C22-31 35-16 33 3 31 24 12 33 0 33S-31 24-33 3C-35-16-22-31 0-29Z" fill="#ef4f86"/><path d="M-26 20Q0 29 26 20C18 31 8 33 0 33S-18 31-26 20Z" fill="#fff6f2" stroke="none"/><path d="M-21-13q3-8 11-10" stroke="#fff" stroke-width="4" fill="none" opacity=".75"/><ellipse cy="8" rx="12" ry="8.500" fill="#ff9dbd"/><g fill="#14301a" stroke="none"><ellipse cx="-4.500" cy="8" rx="2" ry="3.200"/><ellipse cx="4.500" cy="8" rx="2" ry="3.200"/><circle cx="-11" cy="-6" r="3.400"/><circle cx="13" cy="-6" r="3.400"/></g><path d="M-18-13l10 3M20-14l-10 4M-8 21q9 6 17-2" fill="none"/></g>`;
+const J="M26 28h68q14 8 14 24v96q0 18-18 18H30q-18 0-18-18V52q0-16 14-24z";
+const cone=(x,y,w,h,c)=>`<path d="M${x-w*.32} ${y-h}L${x-w} ${y}H${x+w}L${x+w*.32} ${y-h}Z" fill="${c}"/><ellipse cx="${x}" cy="${y-h}" rx="${w*.32}" ry="2.600" fill="#fff"/><path d="M${x-w*.55} ${y-h*.62}h${w*1.1}M${x-w*.78} ${y-h*.3}h${w*1.56}" stroke-width="1.200"/>`;
+let jars=0;
+const goldJar=(k=jars++)=>`<svg viewBox="0 0 120 176" aria-hidden="true"><defs><linearGradient id="au${k}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3b0"/><stop offset=".3" stop-color="#f2bb2b"/><stop offset=".55" stop-color="#ffe680"/><stop offset=".8" stop-color="#cf8d0e"/><stop offset="1" stop-color="#ffdf6a"/></linearGradient><linearGradient id="sw${k}"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="rb${k}"><path d="M13 44Q60 55 107 44V61Q60 72 13 61Z"/></clipPath><clipPath id="jc${k}"><path d="${J}"/></clipPath></defs>
+<path d="${J}" fill="#fff" fill-opacity=".72"/><g stroke="#14301a" stroke-width="2.200" stroke-linejoin="round" fill="none">${cone(39,116,14,34,'#cfe3ea')}${cone(84,116,13,30,'#cfe3ea')}${cone(61,116,16,42,'#ffd9a8')}<path d="M18 116h84"/></g>
+<path d="${J}" fill="none" stroke="#14301a" stroke-width="4"/><path d="M22 76v32" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<rect x="20" y="6" width="80" height="22" rx="5" fill="url(#au${k})" stroke="#14301a" stroke-width="3.500"/><path d="M34 12v11M47 12v11M60 12v11M73 12v11M86 12v11" stroke="#8a5a05" stroke-width="2" opacity=".5"/>
+<path d="M13 44Q60 55 107 44V61Q60 72 13 61Z" fill="url(#au${k})" stroke="#14301a" stroke-width="2.600"/><g clip-path="url(#rb${k})"><rect class="sheen" x="0" y="38" width="28" height="40" fill="url(#sw${k})"/></g>
+<g fill="url(#au${k})" stroke="#14301a" stroke-width="2.600" stroke-linejoin="round"><path d="M56 62L38 92l9-1 5 8 13-33zM64 62l18 30-9-1-5 8-13-33z"/><path d="M60 57C48 36 28 36 27 50s18 20 33 7zM60 57c12-21 32-21 33-7s-18 20-33 7z"/><circle cx="60" cy="57" r="7.500"/></g><path d="M36 47q6-5 13 2M84 47q-6-5-13 2" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".9"/>
+<rect x="17" y="121" width="86" height="38" rx="4" fill="#fffef4" stroke="#14301a" stroke-width="2.500"/><text x="60" y="137" text-anchor="middle" font-family="Bagel Fat One" font-size="16" fill="#d93a22">Stamp It!</text><text x="60" y="152" text-anchor="middle" font-family="Gothic A1" font-weight="800" font-size="11.500" fill="#14301a">Guggenheim</text></svg>`;
+
+const sideJar=(l1,l2,veg)=>`<svg viewBox="0 0 120 134" aria-hidden="true"><path d="${glass(26)}" fill="#fff" fill-opacity=".5"/>${veg}<path d="${glass(26)}" fill="none" stroke="var(--line)" stroke-width="5"/><path d="M25 52v30" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/><g class="lid"><rect x="25" y="8" width="70" height="18" rx="5" fill="#ef4f86" stroke="#14301a" stroke-width="4"/></g><rect x="14" y="96" width="92" height="34" rx="4" fill="#fffef4" stroke="#14301a" stroke-width="3"/><text x="60" y="112" text-anchor="middle" font-family="Bagel Fat One, sans-serif" font-size="16" fill="#14301a">${l1}</text><text x="60" y="125" text-anchor="middle" font-family="Gothic A1, sans-serif" font-weight="800" font-size="12" fill="#14301a">${l2}</text></svg>`;
+// ---------- side dishes: small jars that only pretend to be pickles. after: the jar they stand next to ----------
+const SIDES=[{after:0,page:'animal-farm.html',svg:()=>sideJar('No. ½','Animal Farm',radish(60,64,.86)),label:'Number one half, Animal Farm',say:['I am a pickle.','…Okay. I’m a radish.']}];
+const sideHTML=n=>SIDES.map((x,i)=>x.after===n?`<button class="side" data-side="${i}" aria-label="${x.label}">${x.svg()}</button>`:'').join('');
+let pokes=0;
+function poke(b){const x=SIDES[b.dataset.side], K='monthly-pickle-side-'+b.dataset.side;let met=false;try{met=!!localStorage[K]}catch{}
+  b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');b.querySelector('.bubble')?.remove();
+  if(!met&&pokes<x.say.length)return b.insertAdjacentHTML('beforeend',`<span class="bubble" role="status">${x.say[pokes++]}</span>`);
+  pokes=0;try{localStorage[K]=1}catch{}b.classList.add('open');setTimeout(()=>location.href=x.page,450)}
+// ---------- the top shelf: only what we really use ----------
+const STARS=[[14,40,0,1],[80,34,.7,1.2],[24,104,1.2,.7],[74,92,.35,.8],[8,160,1.6,1],[88,150,1,.9],[36,54,1.8,.6],[66,196,.2,.7],[31,196,.9,1.1],[62,60,1.4,.9]];
+const goldShelf=()=>{if($('gold').firstChild)return;$('gold').innerHTML=`<div class="rays"></div><h2>Top Shelf</h2><button class="gj" data-gold aria-label="Stamp It! The museum app">${goldJar()}</button>`+STARS.map(([x,y,d,k])=>`<svg class="star" viewBox="0 0 24 24" aria-hidden="true" style="left:${x}%;top:${y}px;animation-delay:-${d}s;width:${32*k}px;height:${32*k}px"><path d="M12 0q1.500 10.500 12 12-10.500 1.500-12 12-1.500-10.500-12-12Q10.500 10.500 12 0z"/></svg>`).join('')};
+$('gold').onclick=e=>{if(e.target.closest('[data-gold]'))location.hash='top-shelf'};
+const took=ms=>{const m=Math.round(ms/6e4);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+function topPage(){
+  const runs=Object.entries(S.works[1]||{}).filter(([k])=>k.startsWith('run-')).map(([,u])=>Object.fromEntries(new URLSearchParams(String(u).split('?')[1]))), fin=runs.filter(r=>+r.e>+r.s&&+r.s>0), best=Math.min(...fin.map(r=>r.e-r.s)), say=notesOf(1,'all').filter(x=>x.kind!=='reply');
+  $('bigjar').innerHTML=`<div class="gj">${goldJar()}</div>`;$('name').textContent='Stamp It!';$('when').textContent='A game for the Guggenheim Museum in Abu Dhabi. Made in January, from jar No. 1.';
+  $('panel').innerHTML=`<h2>Only what we really use gets up here</h2><p>${runs.length?'This is what happened when we used it.':'First day out: Fri 1 Jan 2027. The numbers fill in by themselves that day.'}</p><div class="nums"><div><b>${runs.length}</b>started</div><div><b>${fin.length}</b>got all 20</div><div><b>${fin.length?took(best):'?'}</b>fastest (h:min)</div></div>
+  <div class="row"><a class="go" style="margin:0;text-decoration:none" href="${TEAM[1].made()}">Open it</a><button class="plain" data-made>How we made it</button></div>
+  <h3>What we say about it</h3>${say.length?`<ul class="say">${say.map(x=>`<li class="${x.kind}"><b>${KINDS.find(k=>k[0]===x.kind)[1]}</b>${esc(x.text)} <small>${esc(nm(x.by))}</small></li>`).join('')}</ul>`:'<p>Nothing yet. Write in jar No. 1 after the museum.</p>'}`;
+}
 const kind=n=>n===0||weekOf(n)>=4&&S.won[n]?'done':'open';
 const title=t=>{t=t.split('\n')[0];return t.length>60?t.slice(0,58).trim()+'…':t};
 // the paper label is narrow, and a Korean letter is as wide as two English ones
@@ -189,7 +235,7 @@ const jarSvg=n=>n===0?drawJar('done',0,'No. 0','Warm-up'):drawJar(kind(n),inJar(
 function home(){
   $('who').innerHTML=!ON?'':token?`<span>You are <b>${esc(nm(me))}</b>.</span><button class="plain" data-out>Log out</button>`:'<button class="plain" data-login>Log in</button>';
   const now=current();
-  $('shelf').innerHTML=Array.from({length:13},(_,n)=>`<button data-jar="${n}" class="${n===now?'now':n>now?'later':''}" aria-label="Jar ${n}, ${n?MON[n-1]+' '+YEAR:'the warm-up jar, finished'}">${n===now?`<span class="tag">${TEAM[n]&&S.won[n]?TEAM[n].tag():weekOf(n)<0?'Try it now':STEPS[weekOf(n)][0]+' week'}</span>`:''}${jarSvg(n)}</button>`).join('');
+  $('shelf').innerHTML=Array.from({length:13},(_,n)=>`<button data-jar="${n}" class="${n===now?'now':n>now?'later':''}" aria-label="Jar ${n}, ${n?MON[n-1]+' '+YEAR:'the warm-up jar, finished'}">${n===now?`<span class="tag">${TEAM[n]&&S.won[n]?TEAM[n].tag():weekOf(n)<0?'Try it now':STEPS[weekOf(n)][0]+' week'}</span>`:''}${jarSvg(n)}</button>${sideHTML(n)}`).join('');goldShelf();
   const left=[...S.cukes.filter(c=>S.won[c.jar]&&S.won[c.jar]!==c.text).map(c=>c.text),'My sister keeps forgetting where her phone is.','Thinking of what to play.'];
   $('left').innerHTML=left.map(t=>`<li>${esc(title(t))}</li>`).join('');
 }
@@ -208,6 +254,7 @@ const soon=[,
 function room(){
   const n=jar;
   live?.remove?.();live=null;
+  if(gold){$('log2').hidden=true;$('top').hidden=false;$('steps').hidden=true;return topPage()}
   $('log2').hidden=inside()||asking;$('top').hidden=asking;$('steps').hidden=asking||n>1&&!inside();
   if(asking){$('panel').innerHTML=door();return}
   $('bigjar').innerHTML=jarSvg(n);
@@ -423,13 +470,14 @@ function tally(n){
   return list.filter(c=>(pts[c.id]||0)===top);
 }
 let from='shelf';const login=()=>{from=jar===null?'shelf':'jar-'+jar;location.hash='login'};
-function go(){big=false;planner='';fin=null;at=0;$('small')?.remove();const m=/^#jar-(\d+)$/.exec(location.hash);jar=m&&+m[1]<13?+m[1]:null;note='';voting=false;chosen=[];asking=location.hash==='#login'&&ON&&!token;
-  $('home').hidden=jar!==null||asking;$('room').hidden=jar===null&&!asking;
-  if(asking)room();else if(jar===null)home();else{step=!jar?0:TEAM[jar]&&S.won[jar]?workOf(jar,'all')?2:1:Math.min(3,Math.max(0,weekOf(jar)));room()}scrollTo(0,0)}
+function go(){big=false;planner='';fin=null;at=0;$('small')?.remove();const m=/^#jar-(\d+)$/.exec(location.hash);jar=m&&+m[1]<13?+m[1]:null;note='';voting=false;chosen=[];asking=location.hash==='#login'&&ON&&!token;gold=location.hash==='#top-shelf';pokes=0;
+  $('home').hidden=jar!==null||asking||gold;$('room').hidden=jar===null&&!asking&&!gold;
+  if(asking||gold)room();else if(jar===null)home();else{step=!jar?0:TEAM[jar]&&S.won[jar]?workOf(jar,'all')?2:1:Math.min(3,Math.max(0,weekOf(jar)));room()}scrollTo(0,0)}
 addEventListener('hashchange',go);
-$('shelf').onclick=e=>{const b=e.target.closest('[data-jar]');if(b)location.hash='jar-'+b.dataset.jar};
+addEventListener('pageshow',e=>{if(e.persisted&&jar===null&&!asking&&!gold)home()});
+$('shelf').onclick=e=>{const v=e.target.closest('[data-side]');if(v)return poke(v);const b=e.target.closest('[data-jar]');if(b)location.hash='jar-'+b.dataset.jar};
 $('back').onclick=()=>{location.hash=asking?from:'shelf'};
-addEventListener('click',e=>{if(e.target.closest('[data-login]'))login();else if(e.target.closest('[data-out]')){if(box.length){$('who').firstChild.textContent='Wait until everything is sent.';return flush()}leave();home();flush()}});
+addEventListener('click',e=>{if(e.target.closest('[data-made]'))location.hash='jar-1';else if(e.target.closest('[data-login]'))login();else if(e.target.closest('[data-out]')){if(box.length){$('who').firstChild.textContent='Wait until everything is sent.';return flush()}leave();home();flush()}});
 $('steps').onclick=e=>{const b=e.target.closest('[data-step]');if(b){step=+b.dataset.step;note='';fin=null;planner='';room()}};
 $('panel').addEventListener('input',e=>{const t=e.target;if(t.id==='text')draft.text=t.value;else if(t.id==='title')draft.title=t.value;else if(t.dataset.ans){planOf(jar,planner).a[t.dataset.ans]=t.value;save()}else if(t.dataset.fin2){fin.a[t.dataset.fin2]=t.value;keepFin(jar)}else if(t.dataset.wayt){planOf(jar,planner).ways[+t.dataset.wayt]=t.value;save()}});
 let sure=false;
